@@ -400,18 +400,41 @@ function esc(v) { return String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;'
 function safeUrl(u) { return /^https:\/\//i.test(String(u||'')) ? esc(u) : '' }
 function clamp(v,mn,mx) { return Math.max(mn,Math.min(mx,v)) }
 
+// O Supabase devolve no máximo 1.000 linhas por pedido e descarta o resto sem avisar.
+// Por isso cada tabela é lida em páginas de 1.000 (ordenadas por id) até trazer tudo.
+async function fetchAll(table) {
+  const PAGE = 1000
+  const head = await sb.from(table).select('id', { count: 'exact', head: true })
+  if (head.error) throw new Error(table + ': ' + head.error.message)
+  const total = head.count || 0
+  const pages = []
+  for (let from = 0; from < total; from += PAGE) {
+    pages.push(sb.from(table).select('*').order('id', { ascending: true }).range(from, from + PAGE - 1))
+  }
+  const res = await Promise.all(pages)
+  const data = []
+  res.forEach(r => { if (r.error) throw new Error(table + ': ' + r.error.message); data.push(...(r.data || [])) })
+  // Linhas criadas entre a contagem e a leitura: busca o que passou do total
+  if (total && data.length >= total) {
+    const extra = await sb.from(table).select('*').order('id', { ascending: true }).range(total, total + PAGE - 1)
+    if (!extra.error && extra.data) data.push(...extra.data)
+  }
+  const seen = new Set()
+  return { data: data.filter(r => (seen.has(r.id) ? false : seen.add(r.id))) }
+}
+
 // ── DASHBOARD ──
 async function loadDashboard() {
   $('dash-sub').textContent = 'Carregando dados...'
   try {
     const [profiles, checkups, sessions, exlogs, extras, notes, blocks] = await Promise.all([
-      sb.from('profiles').select('*'),
-      sb.from('checkups').select('*'),
-      sb.from('sessions').select('*'),
-      sb.from('exercise_logs').select('*'),
-      sb.from('protocol_extras').select('*'),
-      sb.from('student_notes').select('*'),
-      sb.from('protocol_blocks').select('*')
+      fetchAll('profiles'),
+      fetchAll('checkups'),
+      fetchAll('sessions'),
+      fetchAll('exercise_logs'),
+      fetchAll('protocol_extras'),
+      fetchAll('student_notes'),
+      fetchAll('protocol_blocks')
     ])
     const students = (profiles.data||[]).filter(p => p.role !== 'admin').map(p => {
       const pCheckups = (checkups.data||[]).filter(c => c.user_id === p.id).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))
