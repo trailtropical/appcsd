@@ -4,283 +4,281 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CSD Admin — Painel</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0F0F0E;--surface:#1A1A18;--surface2:#222220;--border:rgba(255,255,255,.06);--text:#F0F0EE;--muted:#8A8A87;--orange:#E8500A;--green:#4ADE80;--red:#EF4444;--amber:#FB923C}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+/* Visual "A · Serra" (o mesmo da 2.0): azul-noite, cartões sólidos, laranja só no que importa */
+:root{--bg:#0B1724;--card:#13283C;--card2:#18324A;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);--txt:#fff;--soft:rgba(255,255,255,.82);--dim:rgba(255,255,255,.64);--or:#FF6A1A;--or2:#FFB067;--verde:#4ADE80;--amar:#FACC15;--verm:#F87171;--f-tit:"Sora",system-ui,sans-serif;--f-txt:"Inter",system-ui,sans-serif;--r:14px}
+body{font-family:var(--f-txt);background:var(--bg);color:var(--txt);min-height:100vh;font-size:14px;line-height:1.45}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
+.tit{font-family:var(--f-tit)}
 
 /* LOGIN */
 .login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
-.login-box{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 32px}
-.login-title{font-size:22px;font-weight:800;margin-bottom:6px}
-.login-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
-.field input,.field select{width:100%;padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border .2s}
-.field input:focus,.field select:focus{border-color:var(--orange)}
-.btn{display:block;width:100%;padding:14px;background:var(--orange);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .2s}
-.btn:hover{opacity:.85}
-.btn:disabled{opacity:.4;cursor:default}
-.btn-s{margin:0;padding:8px 16px;width:auto;display:inline-block;font-size:12px}
-.error{color:var(--red);font-size:12px;margin-top:8px;display:none}
+.login-box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:36px 28px}
+.login-title{font-family:var(--f-tit);font-size:22px;font-weight:800;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--dim);margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--dim);margin-bottom:6px}
+.field input{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;color:var(--txt);font-size:15px;font-family:inherit;outline:none}
+.field input:focus{border-color:var(--or)}
+.btn{display:block;width:100%;padding:13px;background:var(--or);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-s{display:inline-block;width:auto;padding:8px 14px;font-size:12px}
+.btn-ghost{background:none;border:1px solid var(--line2);color:var(--soft)}
+.error{color:var(--verm);font-size:13px;margin-top:8px;display:none}
 
-/* DASHBOARD */
-.dash{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
-.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:12px}
-.dash-title{font-size:20px;font-weight:800}
-.dash-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
-.dash-btn{font-size:12px;color:var(--muted);background:none;border:1px solid var(--border);padding:8px 14px;border-radius:8px;cursor:pointer;font-family:inherit}
-.dash-btn:hover{border-color:var(--orange);color:var(--orange)}
+/* TOPO */
+.dash{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+.dash-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.dash-title{font-family:var(--f-tit);font-size:21px;font-weight:800}
+.dash-title span{color:var(--or)}
+.dash-sub{font-size:12px;color:var(--dim);margin-top:2px}
+.dash-btn{font-size:13px;color:var(--soft);background:none;border:1px solid var(--line2);padding:9px 14px;border-radius:10px;cursor:pointer;min-height:40px}
+.dash-btn:hover{border-color:var(--or);color:#fff}
 
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
-.stat-val{font-size:24px;font-weight:800;color:var(--orange)}
-.stat-label{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.03em}
+/* NÚMEROS DO TOPO (clicáveis: filtram a lista) */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;cursor:pointer;transition:border-color .15s}
+.stat:hover{border-color:var(--line2)}
+.stat.on{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.stat-val{font-family:var(--f-tit);font-size:26px;font-weight:800;line-height:1.1}
+.stat-label{font-size:12px;color:var(--dim);margin-top:4px}
+.stat.warn .stat-val{color:var(--amar)}
+.stat.bad .stat-val{color:var(--verm)}
+.stat.good .stat-val{color:var(--verde)}
 
-/* FILTERS */
-.filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-.filters input,.filters select{padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:inherit;outline:none}
-.filters input:focus,.filters select:focus{border-color:var(--orange)}
-.filters input{flex:1;min-width:160px}
-.filters select{width:auto;cursor:pointer}
-.filter-count{font-size:11px;color:var(--muted);align-self:center}
+/* FILTROS */
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filters input,.filters select{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:13px;font-family:inherit;outline:none;min-height:40px}
+.filters input:focus,.filters select:focus{border-color:var(--or)}
+.filters input{flex:1;min-width:200px}
+.filters select{cursor:pointer}
+.filter-count{font-size:12px;color:var(--dim);margin-left:auto}
 
-/* STUDENT LIST */
+/* LISTA DE ALUNOS */
+.list-head,.st-row{display:grid;grid-template-columns:minmax(0,2.4fr) 1.1fr 1fr 1fr .7fr 20px;gap:12px;align-items:center}
+.list-head{padding:0 16px 8px;font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 .student-list{display:flex;flex-direction:column;gap:6px}
-.student-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;cursor:pointer;transition:border .2s;display:flex;align-items:center;gap:12px}
-.student-card:hover{border-color:rgba(232,80,10,.3)}
-.student-avatar{width:38px;height:38px;border-radius:50%;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted);overflow:hidden}
-.student-avatar img{width:100%;height:100%;object-fit:cover}
-.student-info{flex:1;min-width:0}
-.student-name{font-size:13px;font-weight:700}
-.student-email{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.student-meta{display:flex;gap:12px;font-size:10px;color:var(--muted);margin-top:3px;flex-wrap:wrap}
-.student-meta strong{color:var(--text);font-weight:600}
-.student-badge{font-size:9px;padding:2px 8px;border-radius:10px;font-weight:600;white-space:nowrap;flex-shrink:0}
-.badge-ok{background:rgba(74,222,128,.12);color:var(--green)}
-.badge-warn{background:rgba(251,146,60,.12);color:var(--amber)}
-.badge-crit{background:rgba(239,68,68,.12);color:var(--red)}
-.badge-gray{background:rgba(138,138,135,.12);color:var(--muted)}
-.student-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
-.student-days{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
-.days-ok{color:var(--green)}
-.days-warn{color:var(--amber)}
-.days-crit{color:var(--red)}
-.student-alert{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.alert-active{background:var(--green)}
-.alert-warn{background:var(--amber)}
-.alert-crit{background:var(--red)}
-.alert-none{background:var(--border)}
+.st-row{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;transition:border-color .15s}
+.st-row:hover{border-color:rgba(255,106,26,.45)}
+.st-who{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--card2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--soft);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.st-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-email{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-cell{font-size:13px;color:var(--soft);min-width:0}
+.st-cell small{display:block;font-size:11px;color:var(--dim)}
+.st-lab{display:none}
+.pips{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}
+.pips i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.14)}
+.pips i.on{background:var(--verde)}
+.last.ok{color:var(--verde)}
+.last.mid{color:var(--amar)}
+.last.bad{color:var(--verm)}
+.last.none{color:var(--dim)}
+.idx{font-family:var(--f-tit);font-weight:700;font-size:15px}
+.chev{color:var(--dim);font-size:18px;text-align:right}
+.empty{text-align:center;padding:36px 20px;color:var(--dim);font-size:14px}
 
-/* MODAL */
-.modal-overlay{position:fixed;inset:0;background:rgba(15,15,14,.94);z-index:100;display:none;overflow-y:auto;padding:20px 12px}
-.modal-overlay.open{display:flex;justify-content:center;align-items:flex-start}
-.modal{width:100%;max-width:1080px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:0;margin:20px auto;overflow:hidden}
-.modal-header{display:flex;align-items:center;gap:16px;padding:20px 52px 20px 24px;border-bottom:1px solid var(--border);position:relative;flex-wrap:wrap}
-.modal-avatar{width:44px;height:44px;border-radius:50%;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--muted);overflow:hidden}
-.modal-avatar img{width:100%;height:100%;object-fit:cover}
-.modal-hinfo{flex:1;min-width:0}
-.modal-hname{font-size:16px;font-weight:800}
-.modal-hemail{font-size:11px;color:var(--muted)}
-.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
-.hdr-act{font-size:10px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap}
-.hdr-act.ok{background:rgba(74,222,128,.14);color:var(--green)}
-.hdr-act.mid{background:rgba(251,146,60,.14);color:var(--amber)}
-.hdr-act.risk{background:rgba(239,68,68,.14);color:var(--red)}
-.hdr-meta{font-size:10px;color:var(--muted);white-space:nowrap}
-.hdr-focus{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);min-width:0}
-.hdr-focus-t{font-size:9px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
-.hdr-focus-list{display:flex;flex-wrap:wrap;gap:4px}
-.hdr-focus-chip{font-size:10px;font-weight:600;padding:3px 8px;border-radius:8px;background:rgba(251,146,60,.12);color:var(--amber)}
-.hdr-focus-ok .hdr-focus-t{color:var(--green)}
-.modal-close{position:absolute;top:12px;right:16px;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
-.modal-close:hover{color:var(--text)}
+/* PERFIL (janela) */
+.modal-overlay{position:fixed;inset:0;background:rgba(5,12,20,.82);z-index:100;display:none;overflow-y:auto;padding:24px 14px}
+.modal-overlay.open{display:block}
+.modal{width:100%;max-width:1080px;background:var(--bg);border:1px solid var(--line2);border-radius:18px;margin:0 auto;overflow:hidden}
+.modal-header{display:flex;gap:16px;padding:20px 60px 18px 24px;position:relative;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line)}
+.modal-header .avatar{width:52px;height:52px;font-size:17px}
+.mh-info{flex:1;min-width:240px}
+.mh-name{font-family:var(--f-tit);font-size:20px;font-weight:800}
+.mh-contact{font-size:13px;color:var(--dim);margin-top:2px;word-break:break-all}
+.mh-contact a{color:var(--or2);text-decoration:none}
+.mh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--soft);white-space:nowrap}
+.chip.ok{background:rgba(74,222,128,.14);color:var(--verde)}
+.chip.mid{background:rgba(250,204,21,.13);color:var(--amar)}
+.chip.bad{background:rgba(248,113,113,.14);color:var(--verm)}
+.chip.or{background:rgba(255,106,26,.16);color:var(--or2)}
+.mh-focus{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mh-focus-t{font-size:12px;color:var(--dim);margin-right:2px}
+.modal-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:10px;background:none;border:1px solid var(--line);color:var(--soft);font-size:22px;cursor:pointer;line-height:1}
+.modal-close:hover{color:#fff;border-color:var(--line2)}
 
-/* TABS */
-.tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;gap:0;background:var(--surface2)}
-.tab{flex-shrink:0;padding:10px 18px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
-.tab:hover{color:var(--text)}
-.tab.active{color:var(--orange);border-bottom-color:var(--orange)}
-.tab-body{padding:20px 24px;min-height:200px}
-.tab-body .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+/* ABAS */
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex-shrink:0;padding:10px 14px 12px;font-size:14px;font-weight:600;color:var(--dim);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:#fff}
+.tab.active{color:#fff;border-bottom-color:var(--or)}
+.tab-body{padding:22px 24px 28px;min-height:240px}
+.sec{margin-bottom:22px}
+.sec:last-child{margin-bottom:0}
+.sec-t{font-family:var(--f-tit);font-size:15px;font-weight:700;margin-bottom:4px}
+.sec-s{font-size:13px;color:var(--dim);margin-bottom:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
 
-/* TIMELINE */
+/* NÚMEROS DENTRO DO PERFIL */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi-v{font-family:var(--f-tit);font-size:24px;font-weight:800;line-height:1.1}
+.kpi-v small{font-size:13px;font-weight:600;color:var(--dim);font-family:var(--f-txt)}
+.kpi-l{font-size:12px;color:var(--dim);margin-top:4px}
+
+/* FREQUÊNCIA — barras por semana */
+.wk-bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:end;height:150px;position:relative;padding-top:8px}
+.wk-goal{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.28);pointer-events:none}
+.wk-goal span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--dim)}
+.wk-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.wk-num{font-size:12px;font-weight:700}
+.wk-bar{width:100%;max-width:44px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.12);min-height:3px}
+.wk-bar.g{background:var(--verde)}
+.wk-bar.a{background:var(--amar)}
+.wk-lab{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:6px}
+.wk-lab span{font-size:11px;color:var(--dim);text-align:center;white-space:nowrap}
+.wk-lab span.now{color:#fff;font-weight:600}
+
+/* FREQUÊNCIA — calendário real (dia a dia) */
+.cal{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));gap:4px}
+.cal-h{font-size:11px;font-weight:600;color:var(--dim);text-align:center;padding-bottom:2px}
+.cal-wk{font-size:11px;color:var(--dim);display:flex;align-items:center}
+.cal-d{min-height:46px;border-radius:8px;background:rgba(255,255,255,.04);padding:4px 5px;display:flex;flex-direction:column;gap:3px}
+.cal-d .n{font-size:11px;color:var(--dim);line-height:1}
+.cal-d .n b{color:var(--or2);font-weight:700}
+.cal-d.fut{opacity:.35}
+.cal-d.today{box-shadow:inset 0 0 0 2px var(--or)}
+.cal-d.has{background:rgba(74,222,128,.08)}
+.cal-tags{display:flex;gap:3px;flex-wrap:wrap}
+.tg{font-size:11px;font-weight:800;border-radius:5px;padding:1px 5px;line-height:1.3}
+.tg.full{background:var(--verde);color:#0B1724}
+.tg.part{background:rgba(250,204,21,.2);color:var(--amar);box-shadow:inset 0 0 0 1px rgba(250,204,21,.5)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim);margin-top:12px;align-items:center}
+.legend .tg{margin-right:4px}
+
+/* AVALIAÇÕES */
+.av-latest{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
+.av-index{text-align:center;display:flex;flex-direction:column;justify-content:center}
+.av-index .big{font-family:var(--f-tit);font-size:56px;font-weight:800;line-height:1}
+.av-index .lab{font-size:12px;color:var(--dim);margin-top:6px}
+.delta{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.delta.up{background:rgba(74,222,128,.14);color:var(--verde)}
+.delta.down{background:rgba(248,113,113,.14);color:var(--verm)}
+.delta.eq{background:var(--card2);color:var(--dim)}
+.cat{margin-bottom:10px}
+.cat:last-child{margin-bottom:0}
+.cat-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.cat-top b{font-weight:700}
+.cat-bar{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.cat-bar i{display:block;height:100%;border-radius:4px}
+.sig-list{display:flex;flex-wrap:wrap;gap:6px}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.test{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.test.bad{border-color:rgba(250,204,21,.35)}
+.test-n{font-size:13px;font-weight:700;margin-bottom:4px}
+.test-o{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:baseline}
+.test-o::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--amar);flex-shrink:0;transform:translateY(-1px)}
+.test-o.ok{color:var(--verde)}
+.test-o.ok::before{background:var(--verde)}
+.test-o.none{color:var(--dim)}
+.test-o.none::before{background:var(--dim)}
+.pain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px}
+.pain div{font-size:13px}
+.pain span{display:block;font-size:12px;color:var(--dim)}
+.av-chart-wrap{position:relative;height:260px}
+.av-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.av-legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.av-legend i{width:12px;height:4px;border-radius:2px;display:inline-block}
+details.av-old{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.av-old summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px;font-size:14px}
+details.av-old summary::-webkit-details-marker{display:none}
+details.av-old summary::after{content:'▾';margin-left:8px;color:var(--dim);transition:transform .15s}
+details.av-old[open] summary::after{transform:rotate(180deg)}
+details.av-old summary .sp{flex:1}
+details.av-old .inner{padding:4px 16px 16px;border-top:1px solid var(--line)}
+
+/* EXERCÍCIOS — plano A/B/C (motor igual ao app) */
+.plan-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;min-width:0}
+.plan-card h5{font-family:var(--f-tit);font-size:15px;font-weight:700;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.plan-card h5 small{font-family:var(--f-txt);font-size:12px;font-weight:500;color:var(--dim)}
+.plan-ex{display:flex;align-items:flex-start;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);min-width:0}
+.plan-ex:last-of-type{border-bottom:none}
+.plan-ex .txt{flex:1;min-width:0}
+.plan-ex-name{font-size:14px;font-weight:600}
+.plan-ex-reason{font-size:12px;color:var(--dim);margin-top:1px}
+.plan-ex-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;margin-top:3px}
+.plan-ex-tag.man{background:rgba(255,106,26,.16);color:var(--or2)}
+.plan-ex-tag.blk{background:rgba(248,113,113,.15);color:var(--verm)}
+.plan-ex.blocked .plan-ex-name{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.7);color:var(--dim)}
+.plan-ex-rm{flex-shrink:0;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--dim);font-size:16px;cursor:pointer;opacity:.75}
+.plan-ex-rm:hover{opacity:1;color:var(--verm);border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.1)}
+.plan-ex.blocked .plan-ex-rm:hover{color:var(--verde);border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.1)}
+.plan-ex-add{margin-top:10px;width:100%;cursor:pointer;background:none;border:1px dashed var(--line2);border-radius:10px;padding:10px;font-size:13px;color:var(--soft);min-height:40px}
+.plan-ex-add:hover{color:#fff;border-color:var(--or)}
+.plan-empty{font-size:13px;color:var(--dim);padding:8px 0}
+.plan-ex-picker{margin-top:10px;border:1px solid var(--line2);border-radius:10px;padding:8px;background:var(--bg)}
+.plan-ex-picker input{width:100%;padding:9px 10px;border:1px solid var(--line2);border-radius:8px;font-size:14px;font-family:inherit;background:var(--card);color:var(--txt);outline:none}
+.plan-ex-picker input:focus{border-color:var(--or)}
+.picker-hint{font-size:12px;color:var(--dim);margin:6px 2px}
+.picker-list{max-height:200px;overflow-y:auto}
+.picker-item{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;font-size:13px}
+.picker-item:hover{background:var(--card2)}
+.picker-item .name{flex:1;min-width:0}
+.picker-item .pickit{width:30px;height:30px;border-radius:8px;border:none;background:var(--or);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0}
+.picker-actions{display:flex;justify-content:flex-end;margin-top:6px}
+
+.mes-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.mes-btn{padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--soft);font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.mes-btn:hover{color:#fff;border-color:var(--or)}
+.mes-btn.on{background:var(--or);border-color:var(--or);color:#fff}
+.plan-ex.blocked .btn{flex-shrink:0}
+
+.test-sig{font-size:12px;color:var(--or2);margin-top:6px}
+.ok-line{font-size:13px;color:var(--verde);margin-top:10px}
+.ok-line b{font-weight:600}
+
+/* HISTÓRICO */
 .timeline{position:relative}
-.timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--border)}
-.tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
-.tl-dot{width:22px;flex-shrink:0;display:flex;justify-content:center;padding-top:2px}
-.tl-dot span{display:block;width:10px;height:10px;border-radius:50%;background:var(--border)}
-.tl-dot.checkup span{background:var(--orange)}
-.tl-dot.exercise span{background:var(--green)}
-.tl-dot.note span{background:var(--amber)}
+.tl-item{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.tl-item::before{content:'';position:absolute;left:5px;top:16px;bottom:0;width:2px;background:var(--line)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:12px;height:12px;border-radius:50%;margin-top:4px;flex-shrink:0;background:var(--dim)}
+.tl-dot.treino{background:var(--verde)}
+.tl-dot.parc{background:var(--amar)}
+.tl-dot.av{background:var(--or)}
+.tl-dot.note{background:#7DD3FC}
 .tl-body{flex:1;min-width:0}
-.tl-title{font-size:13px;font-weight:600}
-.tl-meta{font-size:10px;color:var(--muted);margin-top:1px}
-.tl-detail{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.tl-title{font-size:14px;font-weight:600}
+.tl-meta{font-size:12px;color:var(--dim)}
+.tl-detail{font-size:13px;color:var(--soft);margin-top:3px}
 
-/* AVALIACOES */
-.av-item{border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:10px;cursor:pointer;transition:border .2s}
-.av-item:hover{border-color:rgba(232,80,10,.3)}
-.av-top{display:flex;justify-content:space-between;align-items:center}
-.av-date{font-size:12px;font-weight:600}
-.av-score{font-size:14px;font-weight:700;color:var(--orange)}
-.av-inner{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
-.av-inner.open{display:block}
-.av-cat{display:flex;justify-content:space-between;padding:4px 0;font-size:12px}
-.av-cat .l{color:var(--muted)}
-.av-cat .v{font-weight:600}
-.av-bar{height:4px;background:var(--border);border-radius:2px;margin:2px 0 6px;overflow:hidden}
-.av-fill{height:100%;border-radius:2px}
-.av-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;flex-shrink:0}
-.av-status.risk{background:rgba(239,68,68,.14);color:var(--red)}
-.av-status.mid{background:rgba(251,146,60,.14);color:var(--amber)}
-.av-status.ok{background:rgba(74,222,128,.14);color:var(--green)}
-.av-tests-block,.av-scores-block{margin-top:10px}
-.av-tests-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-.av-scores-block{padding-top:10px;border-top:1px solid var(--border);margin-top:10px}
-.av-test{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:var(--surface2)}
-.av-test-name{font-size:12px;font-weight:700;margin-bottom:4px}
-.av-test-opt{font-size:12px;color:var(--muted);padding:2px 0;display:flex;align-items:center;gap:4px}
-.av-test-opt.ok{color:var(--green)}
-.av-chart-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-.av-chart-box h4{font-size:12px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.av-chart-box .hint{font-size:10px;color:var(--muted);font-weight:400}
-.av-chart-wrap{position:relative;height:240px}
-.av-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.av-legend .lg{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
-.av-legend .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
-#avChart{cursor:crosshair}
-
-/* EXERCICIOS - calendar heatmap */
-.ex-heat{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0 16px}
-.ex-heat-cell{aspect-ratio:1;border-radius:4px;font-size:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--surface2)}
-.ex-heat-cell.done{background:rgba(74,222,128,.25);color:var(--green);font-weight:600}
-.ex-heat-label{font-size:9px;color:var(--muted);text-align:center;padding:4px 0 8px;font-weight:600}
-.ex-list{max-height:300px;overflow-y:auto}
-.ex-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
-.ex-row .n{color:var(--muted)}
-.ex-row .v{font-weight:500}
-
-/* FREQUENCIA - grade semanal (Seg=Treino A, Qua=B, Sex=C) */
-.freq-wrap{display:flex;flex-direction:column;gap:6px;margin-top:4px}
-.freq-hdr{display:grid;grid-template-columns:76px 1fr 1fr 1fr;gap:6px}
-.freq-hdr span{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;text-align:center;align-self:center}
-.freq-hdr span:first-child{font-size:11px}
-.freq-row{display:grid;grid-template-columns:76px 1fr 1fr 1fr;gap:6px}
-.freq-wk{font-size:11px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center}
-.freq-slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:8px;background:var(--surface);border:1px solid var(--border);text-align:center;min-width:0}
-.freq-slot .fd{font-size:9px;color:var(--muted);line-height:1.2}
-.freq-slot .fs{font-size:14px;font-weight:800;color:var(--muted);line-height:1}
-.freq-slot.fez{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.35)}
-.freq-slot.fez .fs{color:var(--green)}
-.freq-slot.parc{background:rgba(251,146,60,.12);border-color:rgba(251,146,60,.35)}
-.freq-slot.parc .fs{color:var(--amber)}
-.freq-slot.nao{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3)}
-.freq-slot.nao .fs{color:var(--red)}
-.freq-slot.fut{opacity:.55}
-.freq-slot.today{border-color:rgba(232,80,10,.5)}
-.freq-legend{font-size:10px;color:var(--muted);margin-top:2px}
-.freq-sum{font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px}
-.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
-.plan-card:hover{border-color:rgba(232,80,10,.3)}
-.plan-card h5{font-size:12px;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);padding-bottom:6px}
-.plan-ex{font-size:12px;padding:5px;border-bottom:1px dashed var(--border);display:flex;align-items:center;gap:6px;min-width:0;border-radius:6px;position:relative}
-.plan-ex:last-child{border-bottom:none}
-.plan-ex:hover{background:var(--surface2)}
-.plan-ex .pip{width:6px;height:6px;border-radius:50%;background:var(--orange);flex-shrink:0}
-.plan-ex .plan-ex-rm{display:none;margin-left:auto;flex-shrink:0;cursor:pointer;background:rgba(239,68,68,.12);color:var(--red);border:none;border-radius:6px;width:18px;height:18px;font-size:12px;line-height:1;align-items:center;justify-content:center}
-.plan-ex:hover .plan-ex-rm{display:flex}
-.plan-ex .plan-ex-rm:hover{background:rgba(239,68,68,.25)}
-.plan-ex.blocked{opacity:.6;background:rgba(239,68,68,.05)}
-.plan-ex.blocked .plan-ex-name{text-decoration:line-through;text-decoration-color:rgba(239,68,68,.6)}
-.plan-ex-block-tag{font-size:9px;font-weight:700;color:var(--red);background:rgba(239,68,68,.12);padding:1px 6px;border-radius:6px;flex-shrink:0;white-space:nowrap}
-.plan-ex.manual{background:rgba(232,80,10,.04)}
-.plan-ex.manual .pip{background:rgba(232,80,10,.55)}
-.plan-ex-manual-tag{font-size:9px;font-weight:600;color:var(--orange);background:rgba(232,80,10,.1);border:1px solid rgba(232,80,10,.25);padding:1px 6px;border-radius:6px;flex-shrink:0;white-space:nowrap;letter-spacing:.03em}
-.plan-ex-wrap:has(.plan-ex-picker){padding-top:2px}
-.plan-ex-picker{margin:6px 0 2px;border:1px solid var(--border);border-radius:8px;padding:6px;background:var(--surface2)}
-.plan-ex-picker input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:inherit;background:var(--surface);color:var(--text)}
-.plan-ex-picker .picker-hint{font-size:9px;color:var(--muted);margin:4px 2px 2px}
-.plan-ex-picker .picker-list{max-height:140px;overflow-y:auto;margin-top:4px}
-.plan-ex-picker .picker-item{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:11px}
-.plan-ex-picker .picker-item:hover{background:rgba(232,80,10,.1)}
-.plan-ex-picker .picker-item .tag{font-size:9px;color:var(--muted);margin-left:auto}
-.plan-ex-picker .picker-actions{display:flex;gap:6px;margin-top:4px}
-.plan-ex-add{margin:8px 0 2px;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;background:var(--surface2);border:1px dashed var(--border);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--muted);font-family:inherit;justify-content:center}
-.plan-ex-add:hover{color:var(--orange);border-color:rgba(232,80,10,.4)}
-.plan-badge.m{display:inline-block;font-size:10px;font-weight:700;color:var(--orange);border:1px solid rgba(232,80,10,.35);border-radius:8px;padding:2px 8px;margin-bottom:6px}
-.plan-ex-name{font-weight:600;flex-shrink:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plan-ex-reason{font-size:10px;color:var(--muted);font-weight:500;flex-shrink:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plan-ex-reason::before{content:'— ';color:var(--muted)}
-.plan-ex-none{font-size:9px;color:var(--muted);opacity:.8;font-style:italic;flex-shrink:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
-.plan-empty{font-size:11px;color:var(--muted);padding:8px 0}
-.plan-badge{display:inline-flex;font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px;margin-bottom:8px}
-.plan-badge.m{background:rgba(232,80,10,.15);color:var(--orange)}
-
-/* OBSERVACOES */
-.obs-form{display:flex;gap:8px;margin-bottom:14px}
-.obs-form textarea{flex:1;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:none;min-height:38px;line-height:1.4}
-.obs-form textarea:focus{border-color:var(--orange)}
-.obs-item{padding:10px 0;border-bottom:1px solid var(--border)}
-.obs-item:last-child{border:none}
-.obs-text{font-size:13px;line-height:1.4}
-.obs-meta{font-size:10px;color:var(--muted);margin-top:4px}
-.obs-del{background:none;border:none;color:var(--red);cursor:pointer;font-size:11px;margin-left:8px;opacity:.6}
-.obs-del:hover{opacity:1}
-
-/* EXTRAS SECTION */
-.extra-section{padding:20px 24px;border-top:1px solid var(--border)}
-.extra-title{font-size:11px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
-.extra-add{display:flex;gap:8px;margin-bottom:12px}
-.extra-add input{flex:1;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:inherit;outline:none}
-.extra-add input:focus{border-color:var(--orange)}
-.extra-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
-.extra-item:last-child{border:none}
-.extra-item .name{font-weight:500}
-.extra-item .toggle{cursor:pointer;font-size:10px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);font-family:inherit}
-.extra-item .toggle.active{border-color:var(--green);color:var(--green)}
-.extra-item .toggle.inactive{border-color:var(--red);color:var(--red)}
-.extra-item .del{background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;opacity:.5;margin-left:6px}
-.extra-item .del:hover{opacity:1}
-
-/* AI SUMMARY */
-.ai-box{background:linear-gradient(135deg,rgba(232,80,10,.08),rgba(232,80,10,.02));border:1px solid rgba(232,80,10,.2);border-radius:10px;padding:14px 16px;margin-bottom:16px}
-.ai-box .ai-title{font-size:10px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-.ai-box .ai-text{font-size:12px;line-height:1.5;color:var(--muted)}
-
-/* ALERTS */
-.alert-banner{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;font-size:12px;margin-bottom:8px}
-.alert-banner.crit{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red)}
-.alert-banner.warn{background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.2);color:var(--amber)}
-.alert-banner .alert-icon{font-size:14px}
-.alert-banner .alert-msg{flex:1}
-
-/* PWA INSTALL */
-.pwa-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;font-size:12px}
-.pwa-bar .pwa-icon{font-size:18px}
-.pwa-bar .pwa-msg{flex:1;color:var(--muted)}
-.pwa-bar .pwa-btn{padding:6px 14px;background:var(--orange);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
-.pwa-bar .pwa-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
-
-/* RESPONSIVE */
-@media(max-width:860px){
-  .plan-grid{grid-template-columns:1fr;gap:8px}
-  .modal{max-width:720px}
+/* CELULAR / TABLET */
+@media(max-width:900px){
+  .plan-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .av-latest{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .list-head{display:none}
+  .st-row{grid-template-columns:1fr 1fr;gap:8px 12px}
+  .st-who{grid-column:1/-1}
+  .st-lab{display:block;font-size:11px;color:var(--dim)}
+  .chev{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tests,.pain{grid-template-columns:1fr}
 }
 @media(max-width:600px){
-  .modal{padding:0;border-radius:12px}
-  .modal-header{padding:16px}
-  .tab{padding:8px 12px;font-size:11px}
-  .tab-body{padding:14px 16px}
-  .extra-section{padding:14px 16px}
-  .student-card{padding:10px 12px}
-  .student-avatar{width:32px;height:32px;font-size:12px}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .filters select{font-size:11px;padding:6px 8px}
+  .dash{padding:16px 12px 48px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal-overlay{padding:0}
+  .modal{border-radius:0;border:none;min-height:100vh}
+  .modal-header{padding:16px 60px 14px 16px}
+  .tab-body{padding:16px 14px 24px}
+  .tab{padding:10px 10px 12px;font-size:13px}
+  .cal{grid-template-columns:40px repeat(7,minmax(0,1fr));gap:3px}
+  .cal-d{min-height:40px;padding:3px}
+  .tg{font-size:10px;padding:0 3px}
+  .filter-count{margin-left:0;width:100%}
 }
 </style>
 </head>
@@ -289,23 +287,23 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 <!-- LOGIN -->
 <div class="login-wrap" id="login-screen">
   <div class="login-box">
-    <div class="login-title">CSD Admin</div>
+    <div class="login-title">Corredor Sem Dor</div>
     <div class="login-sub">Painel de acompanhamento dos alunos</div>
-    <div class="field"><label>Email</label><input type="email" id="adm-email" placeholder="seu@email.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-    <div class="field"><label>Senha</label><input type="password" id="adm-pass" placeholder="Sua senha" autocomplete="current-password"></div>
-    <div class="error" id="adm-error"></div>
+    <div class="field"><label for="adm-email">E-mail</label><input type="email" id="adm-email" placeholder="seu@email.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <div class="field"><label for="adm-pass">Senha</label><input type="password" id="adm-pass" placeholder="Sua senha" autocomplete="current-password"></div>
+    <div class="error" id="adm-error" role="alert"></div>
     <button class="btn" id="adm-btn" onclick="adminLogin()">Entrar</button>
   </div>
 </div>
 
-<!-- DASHBOARD -->
+<!-- PAINEL -->
 <div class="dash" id="dash-screen" style="display:none">
   <div class="dash-header">
     <div>
-      <div class="dash-title">Corredor Sem Dor — Admin</div>
+      <div class="dash-title">Corredor Sem Dor <span>·</span> Alunos</div>
       <div class="dash-sub" id="dash-sub"></div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;gap:8px">
       <button class="dash-btn" onclick="refreshData()">⟳ Atualizar</button>
       <button class="dash-btn" onclick="adminLogout()">Sair</button>
     </div>
@@ -313,42 +311,49 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 
   <div class="stats" id="stats-grid"></div>
 
-  <div class="filters" id="filter-bar">
-    <input type="text" id="f-name" placeholder="Buscar por nome ou email..." oninput="applyFilters()">
-    <select id="f-dor" onchange="applyFilters()">
-      <option value="">Nível de dor: todos</option>
-      <option value="0-3">0-3 (leve)</option>
-      <option value="4-6">4-6 (moderado)</option>
-      <option value="7-10">7-10 (intenso)</option>
+  <div class="filters">
+    <input type="search" id="f-name" placeholder="Buscar por nome ou e-mail" oninput="applyFilters()" aria-label="Buscar aluno">
+    <select id="f-sit" onchange="applyFilters()" aria-label="Situação">
+      <option value="">Situação: todos</option>
+      <option value="ativos">Treinaram nos últimos 7 dias</option>
+      <option value="pararam">Pararam (7+ dias sem treinar)</option>
+      <option value="pararam14">Pararam (14+ dias sem treinar)</option>
+      <option value="nunca">Nunca treinaram</option>
+      <option value="novos">Entraram nos últimos 7 dias</option>
     </select>
-    <select id="f-inactive" onchange="applyFilters()">
-      <option value="">Inativo há: todos</option>
-      <option value="3">3+ dias</option>
-      <option value="7">7+ dias</option>
-      <option value="14">14+ dias</option>
-      <option value="30">30+ dias</option>
+    <select id="f-mes" onchange="applyFilters()" aria-label="Mês do plano">
+      <option value="">Mês do plano: todos</option>
+      <option value="0">Mês 1</option>
+      <option value="1">Mês 2</option>
+      <option value="2">Mês 3</option>
     </select>
-    <select id="f-status" onchange="applyFilters()">
-      <option value="">Status: todos</option>
-      <option value="active">Ativos</option>
-      <option value="inactive">Inativos</option>
+    <select id="f-dor" onchange="applyFilters()" aria-label="Dor relatada">
+      <option value="">Dor: todas</option>
+      <option value="0-3">Leve (0–3)</option>
+      <option value="4-6">Moderada (4–6)</option>
+      <option value="7-10">Forte (7–10)</option>
+    </select>
+    <select id="f-ord" onchange="applyFilters()" aria-label="Ordenar">
+      <option value="recente">Ordenar: treinou por último</option>
+      <option value="parado">Ordenar: mais tempo sem treinar</option>
+      <option value="novo">Ordenar: entrou por último</option>
+      <option value="nome">Ordenar: nome (A–Z)</option>
     </select>
     <span class="filter-count" id="filter-count"></span>
   </div>
 
+  <div class="list-head"><span>Aluno</span><span>Plano</span><span>Últimos 7 dias</span><span>Último treino</span><span>Índice</span><span></span></div>
   <div class="student-list" id="student-list"></div>
 </div>
 
-<!-- MODAL -->
+<!-- PERFIL DO ALUNO -->
 <div class="modal-overlay" id="modal">
-  <div class="modal" id="modal-wrap">
+  <div class="modal" id="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="mh-name">
     <div class="modal-header" id="modal-header"></div>
-    <div class="tabs" id="modal-tabs"></div>
+    <div class="tabs" id="modal-tabs" role="tablist"></div>
     <div class="tab-body" id="modal-body"></div>
-    <div class="extra-section" id="modal-extras"></div>
   </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const SB_URL = 'https://zjsadtpxdexlflfykqzy.supabase.co'
@@ -423,200 +428,269 @@ async function fetchAll(table) {
   return { data: data.filter(r => (seen.has(r.id) ? false : seen.add(r.id))) }
 }
 
-// ── DASHBOARD ──
+// ── DATAS (sempre pelo dia do calendário no fuso do aparelho, não por "24 horas") ──
+const DAY = 86400000
+function dayKey(d) { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0') }
+function keyToDate(k) { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d) }
+function todayStart() { const t = new Date(); t.setHours(0,0,0,0); return t }
+// Quantos dias de calendário se passaram (hoje = 0, ontem = 1)
+function daysAgo(d) { if (!d) return null; const x = new Date(d); x.setHours(0,0,0,0); return Math.round((todayStart() - x) / DAY) }
+function agoText(n) { return n == null ? 'Nunca' : n <= 0 ? 'Hoje' : n === 1 ? 'Ontem' : `Há ${n} dias` }
+function agoClass(n) { return n == null ? 'none' : n <= 3 ? 'ok' : n <= 7 ? 'mid' : 'bad' }
+function mondayOf(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x }
+const NIVEL_TXT = { init:'Iniciante', mid:'Intermediário', adv:'Avançado' }
+function nivelTxt(n) { return NIVEL_TXT[n] || '—' }
+function plural(n, um, varios) { return n === 1 ? `1 ${um}` : `${n} ${varios}` }
+
+// Treinos feitos, montados a partir dos exercícios marcados (exercise_logs).
+// O app não fixa dia da semana: o aluno faz A, B e C quando quiser.
+// Um "treino" = um Treino (A/B/C) com exercícios marcados num mesmo dia.
+// Completo = 3 ou mais exercícios marcados; parcial = 1 ou 2.
+const TREINO_COMPLETO = 3
+function buildTreinos(logs) {
+  const map = new Map()
+  ;(logs || []).forEach(l => {
+    if (!l.checked || !l.done_at) return
+    const s = ['a','b','c'].includes(l.session_id) ? l.session_id : '?'
+    const k = dayKey(l.done_at) + '|' + s
+    if (!map.has(k)) map.set(k, { day: dayKey(l.done_at), s, ex: new Set(), last: l.done_at })
+    const t = map.get(k); t.ex.add(l.exercise_id)
+    if (new Date(l.done_at) > new Date(t.last)) t.last = l.done_at
+  })
+  return [...map.values()].map(t => ({ ...t, n: t.ex.size, full: t.ex.size >= TREINO_COMPLETO }))
+    .sort((a, b) => new Date(b.last) - new Date(a.last))
+}
+function treinosDesde(treinos, dias) {
+  const lim = todayStart().getTime() - (dias - 1) * DAY
+  return treinos.filter(t => keyToDate(t.day).getTime() >= lim)
+}
+
+// Avaliação gravada pelo app: scores = { overall, scores: { mobilidade, estabilidade, controle_motor, propulsao, equilibrio } }
+// (versões antigas podiam ter outro formato; tudo passa por aqui)
+const CATEGORY_INFO = {
+  mobilidade:{ label:'Mobilidade', color:'#38BDF8' },
+  estabilidade:{ label:'Estabilidade', color:'#4ADE80' },
+  controle_motor:{ label:'Controle motor', color:'#A78BFA' },
+  propulsao:{ label:'Propulsão', color:'#FB923C' },
+  equilibrio:{ label:'Equilíbrio', color:'#F472B6' }
+}
+const CATEGORY_ORDER = ['mobilidade','estabilidade','controle_motor','propulsao','equilibrio']
+function ckIndex(c) {
+  if (!c) return null
+  const sc = c.scores
+  if (sc && typeof sc === 'object' && typeof sc.overall === 'number') return Math.round(sc.overall)
+  if (typeof c.overall === 'number') return Math.round(c.overall)
+  if (sc && typeof sc === 'object') { const v = Object.values(sc).filter(x => typeof x === 'number'); if (v.length) return Math.round(v.reduce((a,b)=>a+b,0)/v.length) }
+  return null
+}
+function ckCats(c) {
+  const sc = c && c.scores
+  const inner = sc && typeof sc === 'object' && sc.scores && typeof sc.scores === 'object' ? sc.scores : sc
+  const out = {}
+  if (inner && typeof inner === 'object') CATEGORY_ORDER.forEach(k => { if (typeof inner[k] === 'number') out[k] = inner[k] })
+  return out
+}
+function ckOnb(c) { return (c && c.onboarding && typeof c.onboarding === 'object') ? c.onboarding : {} }
+// Dor relatada pelo aluno na última avaliação (0–10). null = não informou.
+function painOf(c) {
+  const o = ckOnb(c)
+  if (o.painToday === 'Não') return 0
+  const v = parseInt(o.painIntensity); return isNaN(v) ? null : v
+}
+function idxClass(v) { return v == null ? 'none' : v >= 70 ? 'ok' : v >= 40 ? 'mid' : 'bad' }
+const IDX_COLOR = { ok:'var(--verde)', mid:'var(--amar)', bad:'var(--verm)', none:'var(--dim)' }
+
+// ── PAINEL ──
 async function loadDashboard() {
   $('dash-sub').textContent = 'Carregando dados...'
   try {
     const [profiles, checkups, sessions, exlogs, extras, notes, blocks] = await Promise.all([
-      fetchAll('profiles'),
-      fetchAll('checkups'),
-      fetchAll('sessions'),
-      fetchAll('exercise_logs'),
-      fetchAll('protocol_extras'),
-      fetchAll('student_notes'),
-      fetchAll('protocol_blocks')
+      fetchAll('profiles'), fetchAll('checkups'), fetchAll('sessions'), fetchAll('exercise_logs'),
+      fetchAll('protocol_extras'), fetchAll('student_notes'), fetchAll('protocol_blocks')
     ])
-    const students = (profiles.data||[]).filter(p => p.role !== 'admin').map(p => {
-      const pCheckups = (checkups.data||[]).filter(c => c.user_id === p.id).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))
-      const pSessions = (sessions.data||[]).filter(s => s.user_id === p.id).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))
-      const pLogs = (exlogs.data||[]).filter(l => l.user_id === p.id).sort((a,b) => new Date(b.done_at)-new Date(a.done_at))
-      const pExtras = (extras.data||[]).filter(e => e.user_id === p.id)
-      const pBlocks = (blocks.data||[]).filter(b => b.user_id === p.id)
-      const pNotes = (notes.data||[]).filter(n => n.user_id === p.id)
-      const latestCheckup = pCheckups[0]
-      const latestSession = pSessions[0]
-      let scores = latestCheckup?.scores || {}
-      let overall = 0
-      if (scores && typeof scores==='object') { const v=Object.values(scores).filter(x=>typeof x==='number'); if(v.length) overall=Math.round(v.reduce((a,b)=>a+b,0)/v.length) }
-      const lastAct = pLogs.length > 0 ? pLogs[0].done_at : (latestSession?.created_at || null)
-      const streak = calcStreak(pLogs)
-      const totalEx = pLogs.length
-      return { ...p, checkups:pCheckups, sessions:pSessions, logs:pLogs, extras:pExtras, blocks:pBlocks, notes:pNotes, latestCheckup, latestSession, scores, overall, nivel:latestCheckup?.nivel||'—', plan_month:latestSession?.plan_month??0, last_activity:lastAct, streak, total_ex:totalEx, pain:(p.dor_level||0) }
+    const by = (rows) => { const m = new Map(); (rows||[]).forEach(r => { if (!m.has(r.user_id)) m.set(r.user_id, []); m.get(r.user_id).push(r) }); return m }
+    const ckBy = by(checkups.data), seBy = by(sessions.data), lgBy = by(exlogs.data), exBy = by(extras.data), nBy = by(notes.data), bBy = by(blocks.data)
+    allStudents = (profiles.data||[]).filter(p => p.role !== 'admin').map(p => {
+      const pCheckups = (ckBy.get(p.id)||[]).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))
+      const pSessions = (seBy.get(p.id)||[]).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))
+      const pLogs = (lgBy.get(p.id)||[]).sort((a,b) => new Date(b.done_at)-new Date(a.done_at))
+      const latestCheckup = pCheckups[0], latestSession = pSessions[0]
+      const treinos = buildTreinos(pLogs)
+      const lastTreino = treinos[0] ? treinos[0].last : null
+      const pm = Math.max(0, Math.min(2, parseInt(latestSession?.plan_month) || 0))
+      const cw = Math.max(0, Math.min(4, parseInt(latestSession?.completed_weeks) || 0))
+      return { ...p,
+        checkups:pCheckups, sessions:pSessions, logs:pLogs, extras:exBy.get(p.id)||[], blocks:bBy.get(p.id)||[], notes:nBy.get(p.id)||[],
+        latestCheckup, latestSession, nivel: latestCheckup?.nivel || '—',
+        treinos, last_treino:lastTreino, last_ago: daysAgo(lastTreino),
+        t7: treinosDesde(treinos.filter(t => t.full), 7).length,
+        plan_month: pm, completed_weeks: cw, has_plan: !!latestSession,
+        overall: ckIndex(latestCheckup), pain: painOf(latestCheckup)
+      }
     })
-    allStudents = students
     renderStats()
     applyFilters()
-    $('dash-sub').textContent = `Última atualização: ${new Date().toLocaleTimeString('pt-BR')}`
+    if (currentStudentId && allStudents.some(s => s.id === currentStudentId)) openProfile(currentStudentId)
+    $('dash-sub').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
   } catch(e) { $('dash-sub').textContent = 'Erro ao carregar: ' + e.message }
 }
-function calcStreak(logs) {
-  if(!logs.length) return 0; let s=0; const today=new Date(); today.setHours(0,0,0,0)
-  const doneDays = new Set(logs.filter(l=>l.checked).map(l=>{const d=new Date(l.done_at); return d.toISOString().slice(0,10)}))
-  let d = new Date(today)
-  while(doneDays.has(d.toISOString().slice(0,10))) { s++; d.setDate(d.getDate()-1) }
-  return s
-}
 
-function renderStats() {
-  const total = allStudents.length
-  const active7 = allStudents.filter(s => daysSince(s.last_activity) <= 7).length
-  const atRisk = allStudents.filter(s => s.overall > 0 && s.overall < 40).length
-  const avgEx = total ? Math.round(allStudents.reduce((a,s) => a+s.total_ex, 0) / total) : 0
-  const newWeek = allStudents.filter(s => daysSince(s.created_at) <= 7).length
-  $('stats-grid').innerHTML = `
-    <div class="stat"><div class="stat-val">${total}</div><div class="stat-label">Alunos</div></div>
-    <div class="stat"><div class="stat-val">${active7}</div><div class="stat-label">Ativos (7d)</div></div>
-    <div class="stat"><div class="stat-val">${atRisk}</div><div class="stat-label">Em risco</div></div>
-    <div class="stat"><div class="stat-val">${avgEx}</div><div class="stat-label">Média exercícios</div></div>
-    <div class="stat"><div class="stat-val">${newWeek}</div><div class="stat-label">Novos (7d)</div></div>`
+// Grupos usados pelos números do topo e pelo filtro "Situação"
+const SITUACAO = {
+  ativos: s => s.last_ago != null && s.last_ago <= 6,
+  pararam: s => s.last_ago != null && s.last_ago >= 7,
+  pararam14: s => s.last_ago != null && s.last_ago >= 14,
+  nunca: s => s.last_ago == null,
+  novos: s => daysAgo(s.created_at) != null && daysAgo(s.created_at) <= 6
 }
+function renderStats() {
+  const n = k => allStudents.filter(SITUACAO[k]).length
+  const sit = $('f-sit').value
+  const card = (k, v, l, cls) => `<button class="stat ${cls||''}${sit===k?' on':''}" onclick="setSit('${k}')"><div class="stat-val">${v}</div><div class="stat-label">${l}</div></button>`
+  $('stats-grid').innerHTML =
+    card('', allStudents.length, 'Alunos') +
+    card('ativos', n('ativos'), 'Treinaram nos últimos 7 dias', 'good') +
+    card('pararam', n('pararam'), 'Pararam: 7+ dias sem treinar', 'bad') +
+    card('nunca', n('nunca'), 'Ainda não treinaram', 'warn') +
+    card('novos', n('novos'), 'Entraram nos últimos 7 dias')
+}
+function setSit(k) { $('f-sit').value = ($('f-sit').value === k && k) ? '' : k; applyFilters() }
 
 function applyFilters() {
   const q = $('f-name').value.toLowerCase().trim()
-  const dor = $('f-dor').value
-  const inactive = parseInt($('f-inactive').value) || 0
-  const status = $('f-status').value
+  const sit = $('f-sit').value, mes = $('f-mes').value, dor = $('f-dor').value, ord = $('f-ord').value
   let list = allStudents.filter(s => {
-    if (q && !(s.nome||'').toLowerCase().includes(q) && !s.email.toLowerCase().includes(q)) return false
-    if (dor) { const [mn,mx]=dor.split('-').map(Number); if (s.pain < mn || s.pain > mx) return false }
-    if (inactive && daysSince(s.last_activity) < inactive) return false
-    if (status==='active' && daysSince(s.last_activity) > 7) return false
-    if (status==='inactive' && daysSince(s.last_activity) <= 7) return false
+    if (q && !(s.nome||'').toLowerCase().includes(q) && !(s.email||'').toLowerCase().includes(q)) return false
+    if (sit && !SITUACAO[sit](s)) return false
+    if (mes !== '' && (!s.has_plan || s.plan_month !== Number(mes))) return false
+    if (dor) { const [mn,mx] = dor.split('-').map(Number); if (s.pain == null || s.pain < mn || s.pain > mx) return false }
     return true
   })
+  const t = s => s.last_treino ? new Date(s.last_treino).getTime() : 0
+  const nm = s => (s.nome || s.email || '').toLowerCase()
+  if (ord === 'recente') list.sort((a,b) => t(b) - t(a) || nm(a).localeCompare(nm(b)))
+  else if (ord === 'parado') list.sort((a,b) => (a.last_treino ? t(a) : Infinity) - (b.last_treino ? t(b) : Infinity) || nm(a).localeCompare(nm(b)))
+  else if (ord === 'novo') list.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))
+  else list.sort((a,b) => nm(a).localeCompare(nm(b), 'pt-BR'))
   filteredStudents = list
-  $('filter-count').textContent = list.length + ' de ' + allStudents.length
+  $('filter-count').textContent = list.length === allStudents.length ? `${list.length} alunos` : `${list.length} de ${allStudents.length} alunos`
+  renderStats()
   renderStudentList(list)
 }
 
+function avatarHtml(s) { return safeUrl(s.photo_url) ? `<img src="${safeUrl(s.photo_url)}" alt="">` : initials(s.nome, s.email) }
+function planoTxt(s) {
+  if (!s.has_plan) return { t:'Sem plano', sub:'Não fez o check-up' }
+  return { t:`Mês ${s.plan_month+1}`, sub:`Semana ${Math.min(4, s.completed_weeks+1)} de 4` }
+}
 function renderStudentList(list) {
-  if (!list.length) { $('student-list').innerHTML = '<div class="empty" style="text-align:center;padding:40px;color:var(--muted);font-size:13px">Nenhum aluno encontrado</div>'; return }
+  if (!list.length) { $('student-list').innerHTML = '<div class="empty">Nenhum aluno com esses filtros.</div>'; return }
   $('student-list').innerHTML = list.map(s => {
-    const ds = daysSince(s.last_activity)
-    const badgeClass = s.overall >= 70 ? 'badge-ok' : s.overall >= 30 ? 'badge-warn' : s.overall > 0 ? 'badge-crit' : 'badge-gray'
-    const badgeText = s.overall >= 70 ? 'Bom' : s.overall >= 30 ? 'Atenção' : s.overall > 0 ? 'Crítico' : 'Sem dados'
-    const daysClass = ds <= 3 ? 'days-ok' : ds <= 7 ? 'days-warn' : 'days-crit'
-    const alertClass = s.overall >= 70 && ds <= 3 ? 'alert-active' : s.overall >= 30 || ds <= 7 ? 'alert-warn' : 'alert-crit'
-    const photoHtml = safeUrl(s.photo_url) ? `<img src="${safeUrl(s.photo_url)}" alt="">` : initials(s.nome, s.email)
-    const painBar = s.pain > 0 ? `<span>Dor: <strong>${esc(s.pain)}/10</strong></span>` : ''
-    return `<div class="student-card" onclick="openProfile('${s.id}')">
-      <div class="student-avatar">${photoHtml}</div>
-      <div class="student-info">
-        <div class="student-name">${esc(s.nome || s.email.split('@')[0])}</div>
-        <div class="student-email">${esc(s.email)}</div>
-        <div class="student-meta">
-          <span>Score: <strong>${esc(s.overall||'—')}</strong></span>
-          <span>Streak: <strong>${s.streak} dias</strong></span>
-          ${painBar}
-          <span>${s.nivel}</span>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0">
-        <div class="student-badge ${badgeClass}">${badgeText}${s.overall>0?' '+esc(s.overall):''}</div>
-        <div class="student-days ${daysClass}">${ds === 0 ? 'Hoje' : ds === 1 ? 'Ontem' : ds+'d'}</div>
-      </div>
-      <div class="student-alert ${alertClass}"></div>
-    </div>`
+    const pl = planoTxt(s)
+    const pips = [0,1,2].map(i => `<i class="${i < s.t7 ? 'on' : ''}"></i>`).join('')
+    const ic = idxClass(s.overall)
+    return `<button class="st-row" onclick="openProfile('${s.id}')">
+      <div class="st-who"><div class="avatar">${avatarHtml(s)}</div>
+        <div style="min-width:0"><div class="st-name">${esc(s.nome || s.email.split('@')[0])}</div><div class="st-email">${esc(s.email)}</div></div></div>
+      <div class="st-cell"><span class="st-lab">Plano</span>${pl.t}<small>${pl.sub}</small></div>
+      <div class="st-cell"><span class="st-lab">Últimos 7 dias</span><span class="pips" aria-hidden="true">${pips}</span>${plural(s.t7,'treino','treinos')}</div>
+      <div class="st-cell"><span class="st-lab">Último treino</span><span class="last ${agoClass(s.last_ago)}">${agoText(s.last_ago)}</span>${s.last_treino?`<small>${fmt(s.last_treino)}</small>`:''}</div>
+      <div class="st-cell"><span class="st-lab">Índice</span><span class="idx" style="color:${IDX_COLOR[ic]}">${s.overall ?? '—'}</span>${s.pain!=null?`<small>Dor ${s.pain}/10</small>`:''}</div>
+      <div class="chev" aria-hidden="true">›</div>
+    </button>`
   }).join('')
 }
 
-// ── PROFILE ──
+// ── PERFIL ──
+const TABS = [['exercicios','Exercícios'],['frequencia','Frequência'],['avaliacoes','Avaliações'],['historico','Histórico']]
 function openProfile(userId) {
-  currentStudentId = userId
   const s = allStudents.find(x => x.id === userId)
   if (!s) return
-  const $m = $('modal'); $m.classList.add('open')
-  const photoHtml = safeUrl(s.photo_url) ? `<img src="${safeUrl(s.photo_url)}" alt="">` : initials(s.nome, s.email)
-  // Sinais marcados na última avaliação = "no que precisa trabalhar mais"
+  if (currentStudentId !== userId) { freqWeeks = 8; histLimit = 40; exMonth = null }
+  currentStudentId = userId
+  $('modal').classList.add('open')
+  document.body.style.overflow = 'hidden'
+  const pl = planoTxt(s)
   const flagged = flaggedSignals(s)
-  const foci = SIGNAL_ORDER2.filter(sig => flagged.has(sig)).map(sig => SIGNAL_LABELS[sig]?.d || SIGNAL_LABELS[sig]?.n || sig)
-  const fechasHtml = foci.length
-    ? `<div class="hdr-focus"><span class="hdr-focus-t">Pontos de atenção:</span><div class="hdr-focus-list">${foci.map(f=>`<span class="hdr-focus-chip">${f}</span>`).join('')}</div></div>`
-    : `<div class="hdr-focus hdr-focus-ok"><span class="hdr-focus-t">Sem achados na última avaliação</span></div>`
-  // Status de atividade
-  const ds = daysSince(s.last_activity)
-  const actCls = ds<=3?'ok':ds<=7?'mid':'risk'
-  const actTxt = ds===0?'Ativo hoje':(ds===1?`1 dia sem atividade`:`${ds} dias sem atividade`)
+  const crit = criticalSignalFor(signalCountsForStudent(s))
+  const foci = SIGNAL_ORDER2.filter(sig => flagged.has(sig)).sort((a,b) => (b===crit) - (a===crit))
+  const focoHtml = s.latestCheckup
+    ? (foci.length
+        ? `<div class="mh-focus"><span class="mh-focus-t">Pontos de atenção:</span>${foci.map(sig => `<span class="chip ${sig===crit?'or':'mid'}">${sig===crit?'★ ':''}${esc(SIGNAL_LABELS[sig]?.d || sig)}</span>`).join('')}</div>`
+        : `<div class="mh-focus"><span class="chip ok">Sem pontos de atenção na última avaliação</span></div>`)
+    : ''
+  const phone = String(s.phone||'').replace(/\D/g,'')
+  const wa = phone.length >= 10 ? ` · <a href="https://wa.me/${phone.length<=11?'55':''}${phone}" target="_blank" rel="noopener">WhatsApp ${esc(s.phone)}</a>` : (s.phone ? ' · '+esc(s.phone) : '')
   $('modal-header').innerHTML = `
-    <button class="modal-close" onclick="closeModal()">&times;</button>
-    <div class="modal-avatar">${photoHtml}</div>
-    <div class="modal-hinfo">
-      <div class="modal-hname">${esc(s.nome || 'Aluno')}</div>
-      <div class="modal-hemail">${esc(s.email)}${s.phone ? ' · '+esc(s.phone) : ''}</div>
-      ${fechasHtml}
-    </div>
-    <div class="hdr-right">
-      <span class="hdr-act ${actCls}">${actTxt}</span>
-      <span class="hdr-meta">Nível ${s.nivel||'—'} · Streak ${s.streak} dias</span>
+    <button class="modal-close" onclick="closeModal()" aria-label="Fechar">&times;</button>
+    <div class="avatar">${avatarHtml(s)}</div>
+    <div class="mh-info">
+      <div class="mh-name" id="mh-name">${esc(s.nome || 'Aluno sem nome')}</div>
+      <div class="mh-contact">${esc(s.email)}${wa}</div>
+      <div class="mh-chips">
+        <span class="chip ${agoClass(s.last_ago)==='none'?'':agoClass(s.last_ago)}">Último treino: ${agoText(s.last_ago).toLowerCase()}</span>
+        <span class="chip">${pl.t}${s.has_plan?' · '+pl.sub:''}</span>
+        <span class="chip">${plural(s.t7,'treino','treinos')} nos últimos 7 dias</span>
+        ${s.overall!=null?`<span class="chip ${idxClass(s.overall)}">Índice ${s.overall}</span>`:''}
+        ${s.latestCheckup?`<span class="chip">Nível ${nivelTxt(s.nivel).toLowerCase()}</span>`:''}
+        <span class="chip">Aluno desde ${fmt(s.created_at)}</span>
+      </div>
+      ${focoHtml}
     </div>`
-  $('modal-tabs').innerHTML = ['exercicios','avaliacoes','timeline'].map(t =>
-    `<div class="tab${t===activeTab?' active':''}" onclick="switchTab('${t}')">${tabLabel(t)}</div>`
-  ).join('')
+  $('modal-tabs').innerHTML = TABS.map(([k,l]) =>
+    `<button class="tab${k===activeTab?' active':''}" role="tab" aria-selected="${k===activeTab}" onclick="switchTab('${k}')">${l}</button>`).join('')
   renderProfileTab()
 }
 function destroyChart() { if (avChart) { avChart.destroy(); avChart = null } }
-
-function closeModal() { destroyChart(); $('modal').classList.remove('open'); currentStudentId=null }
-
+function closeModal() { destroyChart(); $('modal').classList.remove('open'); document.body.style.overflow = ''; currentStudentId = null }
 $('modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal() })
-
-function tabLabel(t) {
-  return {timeline:'Timeline',avaliacoes:'Avaliações',exercicios:'Exercícios'}[t]||t
-}
-
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !currentStudentId) return
+  const pk = document.querySelector('.plan-ex-picker'); if (pk) { pk.remove(); return }
+  closeModal()
+})
 function switchTab(t) {
   activeTab = t
-  $('modal-tabs').querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.textContent.trim()===tabLabel(t)))
+  $('modal-tabs').querySelectorAll('.tab').forEach((el, i) => { const on = TABS[i][0] === t; el.classList.toggle('active', on); el.setAttribute('aria-selected', on) })
   destroyChart()
   renderProfileTab()
 }
-
 function renderProfileTab() {
   const s = allStudents.find(x => x.id === currentStudentId)
   if (!s) return
   const body = $('modal-body')
-  if (activeTab === 'timeline') renderTimeline(s, body)
+  if (activeTab === 'historico') renderTimeline(s, body)
   else if (activeTab === 'avaliacoes') renderAvaliacoes(s, body)
-  else if (activeTab === 'exercicios') renderExercicios(s, body)
+  else if (activeTab === 'frequencia') renderFrequencia(s, body)
+  else renderExercicios(s, body)
 }
 
-// os achados da última avaliação já são exibidos no cabeçalho (openProfile)
-
-// ── TIMELINE ──
+// ── HISTÓRICO ──
+let histLimit = 40
 function renderTimeline(s, body) {
-  let items = []
-  ;(s.checkups||[]).forEach(c => items.push({ date:c.created_at, type:'checkup', nivel:c.nivel||'—', overall:c.overall||0, scores:c.scores||{} }))
-  ;(s.logs||[]).filter(l=>l.checked).forEach(l => items.push({ date:l.done_at, type:'exercise', id:l.exercise_id, session:l.session_id }))
-  ;(s.notes||[]).forEach(n => items.push({ date:n.created_at, type:'note', text:n.note, by:n.created_by }))
+  const items = []
+  ;(s.checkups||[]).forEach(c => items.push({ date:c.created_at, type:'av', c }))
+  ;(s.treinos||[]).forEach(t => items.push({ date:t.last, type:'treino', t }))
+  ;(s.notes||[]).forEach(n => items.push({ date:n.created_at, type:'note', text:n.note }))
   items.sort((a,b) => new Date(b.date)-new Date(a.date))
-  if (!items.length) { body.innerHTML += '<div class="empty">Nenhuma atividade registrada</div>'; return }
-  const g = document.createElement('div'); g.className='timeline'
-  items.slice(0,50).forEach(item => {
-    const date = fmtShort(item.date)
-    const time = new Date(item.date).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
-    let title='', detail=''
-    if (item.type==='checkup') {
-      g.innerHTML += `<div class="tl-item"><div class="tl-dot checkup"><span></span></div><div class="tl-body"><div class="tl-title">📋 Check-up</div><div class="tl-meta">${date} ${time} · ${esc(item.nivel)}</div><div class="tl-detail">Score: ${esc(item.overall||0)}/100${item.scores&&typeof item.scores==='object'?' · '+Object.entries(item.scores).map(([k,v])=>esc(k)+':'+esc(v)).join(' · '):''}</div></div></div>`
-    } else if (item.type==='exercise') {
-      g.innerHTML += `<div class="tl-item"><div class="tl-dot exercise"><span></span></div><div class="tl-body"><div class="tl-title">🏋️ Exercício feito</div><div class="tl-meta">${date} ${time} · ${esc(item.session)}</div><div class="tl-detail">${esc(item.id)}</div></div></div>`
-    } else if (item.type==='note') {
-      g.innerHTML += `<div class="tl-item"><div class="tl-dot note"><span></span></div><div class="tl-body"><div class="tl-title">📝 Observação</div><div class="tl-meta">${date} ${time}</div><div class="tl-detail">${esc(item.text)}</div></div></div>`
+  if (!items.length) { body.innerHTML = '<div class="empty">Nenhuma atividade registrada ainda.</div>'; return }
+  const when = d => `${fmt(d)} às ${new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
+  const html = items.slice(0, histLimit).map(it => {
+    if (it.type === 'av') {
+      const v = ckIndex(it.c)
+      return `<div class="tl-item"><div class="tl-dot av"></div><div class="tl-body"><div class="tl-title">Fez uma avaliação${v!=null?` · Índice ${v}`:''}</div><div class="tl-meta">${when(it.date)}</div></div></div>`
     }
-  })
-  body.innerHTML = ''; body.appendChild(g)
+    if (it.type === 'treino') {
+      const t = it.t, nome = t.s === '?' ? 'um treino' : 'o Treino ' + t.s.toUpperCase()
+      return `<div class="tl-item"><div class="tl-dot ${t.full?'treino':'parc'}"></div><div class="tl-body"><div class="tl-title">${t.full?'Fez':'Começou'} ${nome} · ${plural(t.n,'exercício marcado','exercícios marcados')}</div><div class="tl-meta">${when(t.last)}</div><div class="tl-detail">${[...t.ex].map(id => esc(exName(id))).join(' · ')}</div></div></div>`
+    }
+    return `<div class="tl-item"><div class="tl-dot note"></div><div class="tl-body"><div class="tl-title">Observação</div><div class="tl-meta">${when(it.date)}</div><div class="tl-detail">${esc(it.text)}</div></div></div>`
+  }).join('')
+  const more = items.length > histLimit ? `<button class="btn btn-s btn-ghost" onclick="histLimit+=40;renderProfileTab()">Mostrar mais (${items.length - histLimit})</button>` : ''
+  body.innerHTML = `<div class="sec"><div class="sec-t">Histórico</div><div class="sec-s">Treinos, avaliações e observações, do mais recente para o mais antigo.</div><div class="timeline">${html}</div>${more}</div>`
 }
 
-// ── AVALIAÇÕES ──
+// ── MOTOR DO PLANO (cópia do app: manter em sincronia com o index.html) ──
 const SIGNAL_LABELS = {
   tornozelo:{ n:'Tornozelo', d:'Restrição de tornozelo' },
   quadril_mob:{ n:'Mobilidade quadril', d:'Restrição de mobilidade de quadril' },
@@ -881,18 +955,30 @@ function rebuildPlanForStudent(s) {
       plSaved.slice(0, 3).every(a => Array.isArray(a)) && plSaved.slice(0, 3).some(a => a.length)) {
     baseSessoes = plSaved.slice(0, 3)
   }
+  // Bloqueios do painel (protocol_blocks) saem ANTES do preenchimento, igual ao app
+  // (showSessionFromPlan): o preenchimento põe outro exercício geral no lugar.
+  const bloqueados = new Set((s.blocks || []).filter(b => b.active).map(b => b.exercise_id))
+  return completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados)
+}
+
+// Passo final do app: tira o que não vale, aplica bloqueios e completa cada treino
+// até 5–6 com o bloco geral (giro por treino e por mês). Igual ao showSessionFromPlan.
+function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados) {
   const MIN = 5, MAX = 6
+  blockedFam = blockedFam || {}
+  bloqueados = bloqueados || new Set()
   const geralFill = geralOrdemIds(nivel).filter(id => EX_NAME[id])
   return baseSessoes.map((specific, sessIdx) => {
-    let kept = specific.filter(id => {
-      const fk = id.replace(/_assist$/,'')
+    let kept = (specific || []).filter(id => {
+      const fk = String(id || '').replace(/_assist$/,'')
       return id && EX_NAME[id] && !FORA_DO_PLANO.has(id) && !((blockedFam[fk] || new Set()).has(id))
     })
+    kept = kept.filter(id => !bloqueados.has(id))
     const keptNames = new Set(kept.map(id => EX_NAME[id]))
     if (kept.length > MAX) {
       kept = kept.slice(0, MAX)
     } else if (kept.length < MIN) {
-      const pool = geralFill.filter(id => !kept.includes(id) && !keptNames.has(EX_NAME[id]))
+      const pool = geralFill.filter(id => !kept.includes(id) && !keptNames.has(EX_NAME[id]) && !bloqueados.has(id))
       // Giro por treino E por mês — igual ao app (A/B/C não ficam idênticos e o
       // mês seguinte não repete o preenchimento do anterior).
       const offset = pool.length ? (monthIdx * 3 + sessIdx * 2) % pool.length : 0
@@ -906,6 +992,14 @@ function rebuildPlanForStudent(s) {
     }
     return kept.slice(0, MAX)
   })
+}
+
+// Treinos que o aluno recebeu num mês já passado, pela lista gravada pelo app
+// (_planos, gravado desde 13/nov). null = lista daquele mês não foi gravada.
+function planoDoMes(s, m) {
+  const pl = readSessionField(s, 'session_exercises', {})?._planos?.[m]
+  if (!(Array.isArray(pl) && pl.length >= 3 && pl.slice(0, 3).every(a => Array.isArray(a)) && pl.slice(0, 3).some(a => a.length))) return null
+  return completarTreinos(pl.slice(0, 3), m, s.nivel, {}, new Set())
 }
 
 // exercício → set de labels de sinal
@@ -953,103 +1047,188 @@ function flaggedSignals(s) {
 const REASON_GERAL = { g_volta_mundo_4apoios:'Mobilidade geral', g_volta_mundo:'Mobilidade geral', g_cocoras:'Mobilidade geral', g_prancha:'Ativação muscular', g_panturrilha:'Ativação muscular', g_terra:'Ativação muscular', g_equilibrio:'Mobilidade geral', g_stepdown:'Ativação muscular' }
 function exReason(id, flagged){ return flagged ? (REASONS_SIG[id]||[]).filter(sig=>flagged.has(sig)).map(sig=>SIGNAL_LABEL[sig]).join(' · ') || null : (REASONS[id] ? REASONS[id].join(' · ') : (REASON_GERAL[id]||null)) }
 
-const avColors = {
-  tornozelo:'#38bdf8', quadril_mob:'#a78bfa', gluteo:'#f472b6', propriocepcao:'#fbbf24',
-  panturrilha:'#34d399', quadril_forca:'#fb923c', flexores:'#60a5fa'
-}
 let avChart = null
-function nScore(c) {
-  if (!c) return 0
-  if (typeof c.overall==='number') return Math.round(c.overall)
-  if (c.scores && typeof c.scores==='object') { const v=Object.values(c.scores).filter(x=>typeof x==='number'); return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0 }
-  return 0
+
+// ── AVALIAÇÕES ──
+// Bloco com tudo de uma avaliação: índice, áreas, pontos de atenção, testes e dor relatada.
+function avDetailHtml(s, c, prev) {
+  const v = ckIndex(c), pv = ckIndex(prev)
+  const cats = ckCats(c)
+  let delta = ''
+  if (v != null && pv != null) {
+    const d = v - pv
+    delta = `<span class="delta ${d>0?'up':d<0?'down':'eq'}">${d>0?'+':''}${d} desde a anterior</span>`
+  }
+  const catsHtml = CATEGORY_ORDER.filter(k => typeof cats[k] === 'number').map(k => {
+    const val = cats[k], info = CATEGORY_INFO[k]
+    return `<div class="cat"><div class="cat-top"><span>${info.label}</span><b style="color:${IDX_COLOR[idxClass(val)]}">${val}</b></div><div class="cat-bar"><i style="width:${Math.max(2,Math.min(100,val))}%;background:${info.color}"></i></div></div>`
+  }).join('') || '<div class="sec-s" style="margin:0">Sem notas por área nesta avaliação.</div>'
+
+  // Pontos de atenção desta avaliação (mesma regra do app: sinais marcados nos testes)
+  const ans = c.answers && typeof c.answers === 'object' ? c.answers : {}
+  const counts = {}
+  Object.keys(TEST_SIGNALS).forEach(tid => (Array.isArray(ans[tid]) ? ans[tid] : []).forEach(oid => (TEST_SIGNALS[tid][oid]||[]).forEach(sig => { counts[sig] = (counts[sig]||0) + 1 })))
+  const crit = criticalSignalFor(counts)
+  const sigs = SIGNAL_ORDER2.filter(sig => counts[sig]).sort((a,b) => (b===crit) - (a===crit))
+  const sigHtml = sigs.length
+    ? `<div class="sig-list">${sigs.map(sig => `<span class="chip ${sig===crit?'or':'mid'}">${sig===crit?'★ Prioridade: ':''}${esc(SIGNAL_LABELS[sig]?.d || sig)}</span>`).join('')}</div>`
+    : '<span class="chip ok">Nenhum ponto de atenção</span>'
+
+  // Testes com dificuldade vêm primeiro (é o que mais importa); os sem dificuldade
+  // ficam numa linha curta embaixo.
+  const ruins = [], bons = [], semResp = []
+  Object.keys(TESTE_INFO).forEach(tid => {
+    const ti = TESTE_INFO[tid]
+    const marked = (Array.isArray(ans[tid]) ? ans[tid] : []).filter(oid => ti.opts[oid])
+    const probs = marked.filter(oid => oid !== 'ok')
+    if (probs.length) {
+      // sinal(is) que cada resposta acende, para ligar o teste ao ponto de atenção
+      const sigs = [...new Set(probs.flatMap(oid => TEST_SIGNALS[tid]?.[oid] || []))]
+      ruins.push({ n: probs.length, sig: sigs.includes(crit), html: `<div class="test bad"><div class="test-n">${ti.title}</div>${probs.map(oid => `<div class="test-o">${esc(ti.opts[oid])}</div>`).join('')}${sigs.length ? `<div class="test-sig">→ ${sigs.map(g => esc(SIGNAL_LABELS[g]?.d || g)).join(' · ')}</div>` : ''}</div>` })
+    } else if (marked.length) bons.push(ti.title)
+    else semResp.push(ti.title)
+  })
+  ruins.sort((a, b) => (b.sig - a.sig) || (b.n - a.n))
+  const ruinsHtml = ruins.length ? `<div class="tests">${ruins.map(r => r.html).join('')}</div>` : '<span class="chip ok">Nenhum teste com dificuldade</span>'
+  const bonsHtml = bons.length ? `<div class="ok-line"><b>Sem dificuldade:</b> ${bons.map(esc).join(' · ')}</div>` : ''
+  const semRespHtml = semResp.length ? `<div class="ok-line" style="color:var(--dim)"><b>Sem resposta:</b> ${semResp.map(esc).join(' · ')}</div>` : ''
+
+  // Mês de treino que saiu desta avaliação (quando dá para saber)
+  const chOrd = (s.checkups || []).slice().sort((a,b) => new Date(a.created_at) - new Date(b.created_at))
+  const mesIdx = (s.has_plan && chOrd.length === s.plan_month + 1) ? chOrd.findIndex(x => x.id === c.id) : -1
+  const mesHtml = mesIdx >= 0
+    ? `<div class="sec"><div class="sec-t">Treinos que recebeu depois desta avaliação</div><div class="sec-s">Mês ${mesIdx+1} do plano${mesIdx === s.plan_month ? ' (o mês atual)' : ''}.</div><button class="btn btn-s btn-ghost" onclick="verMes(${mesIdx})">Ver os treinos do Mês ${mesIdx+1} →</button></div>`
+    : ''
+  const o = ckOnb(c)
+  const loc = Array.isArray(o.painLocation) ? o.painLocation.join(', ') : (o.painLocation || '')
+  const painItems = o.painToday === 'Não'
+    ? [['Dor ao correr', 'Não sente dor']]
+    : [['Dor ao correr', o.painToday || '—'], ['Onde', loc || '—'], ['Intensidade', o.painIntensity != null ? o.painIntensity + '/10' : '—'], ['Quando aparece', o.painMoment || '—'], ['Há quanto tempo', o.painDuration || '—']]
+  if (o.weeklyRuns) painItems.push(['Corre por semana', o.weeklyRuns + (o.weeklyRuns === '1' ? ' vez' : ' vezes')])
+  if (o.goal) painItems.push(['Objetivo', o.goal])
+  const painHtml = Object.keys(o).length
+    ? `<div class="box"><div class="pain">${painItems.map(([l,v]) => `<div><span>${l}</span>${esc(v)}</div>`).join('')}</div></div>`
+    : ''
+
+  return `
+    <div class="sec"><div class="sec-t">Testes com dificuldade</div><div class="sec-s" style="margin-bottom:10px">O que o aluno marcou de ruim, com o ponto de atenção que cada resposta acende.</div>${ruinsHtml}${bonsHtml}${semRespHtml}</div>
+    <div class="sec"><div class="sec-t">Pontos de atenção</div><div class="sec-s">A prioridade (★) é o ponto que mais apareceu e ganha reforço no treino.</div>${sigHtml}</div>
+    ${mesHtml}
+    ${painHtml ? `<div class="sec"><div class="sec-t">O que contou antes dos testes</div><div class="sec-s">Respostas do questionário inicial.</div>${painHtml}</div>` : ''}
+    <div class="sec"><div class="sec-t">Índice e áreas</div>
+      <div class="av-latest">
+        <div class="box av-index">
+          <div class="big" style="color:${IDX_COLOR[idxClass(v)]}">${v ?? '—'}</div>
+          <div class="lab">Índice corporal (0 a 100)</div>
+          ${delta ? `<div>${delta}</div>` : ''}
+          <div class="lab" style="margin-top:10px">Nível ${nivelTxt(c.nivel).toLowerCase()}</div>
+        </div>
+        <div class="box">${catsHtml}</div>
+      </div></div>`
 }
-function avStatus(v) { return v>=70?{c:'ok',t:'OK'}:v>=40?{c:'mid',t:'Moderado'}:{c:'risk',t:'Risco alto'} }
+
 function renderAvaliacoes(s, body) {
-  const checks = (s.checkups||[]).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
-  if (!checks.length) { body.innerHTML = '<div class="empty">Nenhum check-up realizado</div>'; return }
+  const checks = (s.checkups||[]).slice().sort((a,b) => new Date(b.created_at) - new Date(a.created_at))
+  if (!checks.length) { body.innerHTML = '<div class="empty">Este aluno ainda não fez o check-up.</div>'; return }
+  const last = checks[0], ago = daysAgo(last.created_at)
+  let html = `<div class="sec"><div class="sec-t">Última avaliação · ${fmt(last.created_at)} <span style="color:var(--dim);font-weight:500">(${agoText(ago).toLowerCase()})</span></div>
+    <div class="sec-s">${checks.length > 1 ? `Avaliação ${checks.length} de ${checks.length}.` : 'Primeira avaliação.'}</div></div>`
+  html += avDetailHtml(s, last, checks[1])
 
-  // Gráfico de evolução (uma linha por sinal, no tempo)
-  const chartId = 'av_'+s.id.replace(/[^a-zA-Z0-9]/g,'')
-  const labels = checks.map(c=>fmtShort(c.created_at))
-  const datasets = SIGNAL_ORDER2.map(sig=>{
-    const data = checks.map(c => (c.scores&&typeof c.scores==='object'&&typeof c.scores[sig]==='number' && c.scores[sig]>0) ? c.scores[sig] : null)
-    if (data.every(v=>v===null)) return null
-    return { label:(SIGNAL_LABELS[sig]||{n:sig}).n, data, borderColor:avColors[sig], backgroundColor:avColors[sig], tension:.3, spanGaps:true, pointRadius:3, borderWidth:2 }
-  }).filter(Boolean)
+  // Evolução: só faz sentido com 2 ou mais avaliações
+  const chrono = checks.slice().reverse()
+  const chartId = 'avc_' + s.id.replace(/[^a-zA-Z0-9]/g, '')
+  const series = [{ k:'overall', label:'Índice', color:'#FFFFFF', data: chrono.map(ckIndex), w:4 }]
+    .concat(CATEGORY_ORDER.map(k => ({ k, label:CATEGORY_INFO[k].label, color:CATEGORY_INFO[k].color, data: chrono.map(c => ckCats(c)[k] ?? null), w:2 })))
+    .filter(d => d.data.some(v => v != null))
+  const temGrafico = chrono.length >= 2 && series.length
+  if (temGrafico) {
+    html += `<div class="sec"><div class="sec-t">Evolução</div><div class="sec-s">De 0 (pior) a 100 (melhor), em cada avaliação.</div>
+      <div class="box"><div class="av-chart-wrap"><canvas id="${chartId}"></canvas></div>
+      <div class="av-legend">${series.map(d => `<span><i style="background:${d.color};height:${d.w}px"></i>${d.label}</span>`).join('')}</div></div></div>`
+  }
+  if (checks.length > 1) {
+    html += `<div class="sec"><div class="sec-t">Avaliações anteriores</div><div class="sec-s">Toque para abrir.</div>
+      ${checks.slice(1).map((c, i) => { const v = ckIndex(c); return `<details class="av-old"><summary><span class="sp">${fmt(c.created_at)} · nível ${nivelTxt(c.nivel).toLowerCase()}</span><span class="idx" style="color:${IDX_COLOR[idxClass(v)]}">${v ?? '—'}</span></summary><div class="inner" style="padding-top:16px">${avDetailHtml(s, c, checks[i+2])}</div></details>` }).join('')}</div>`
+  }
+  body.innerHTML = html
 
-  const chartHtml = `<div class="av-chart-box">
-    <h4>📈 Evolução dos sinais <span class="hint">(0 = ruim · 100 = bom)</span></h4>
-    ${datasets.length ? `<div class="av-chart-wrap"><canvas id="${chartId}"></canvas></div>
-      <div class="av-legend">${datasets.map(d=>`<span class="lg"><span class="sw" style="background:${d.borderColor}"></span>${d.label}</span>`).join('')}</div>`
-    : '<div class="empty" style="padding:20px">Sem dados numéricos por sinal para plotar</div>'}
+  if (temGrafico && typeof Chart !== 'undefined') {
+    destroyChart()
+    const ctx = document.getElementById(chartId)
+    if (ctx) avChart = new Chart(ctx, {
+      type:'line',
+      data:{ labels: chrono.map(c => fmtShort(c.created_at)), datasets: series.map(d => ({ label:d.label, data:d.data, borderColor:d.color, backgroundColor:d.color, borderWidth:d.w, pointRadius:d.w+1, tension:.25, spanGaps:true })) },
+      options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+        plugins:{ legend:{ display:false } },
+        scales:{ y:{ min:0, max:100, ticks:{ stepSize:20, color:'rgba(255,255,255,.64)', font:{ size:11 } }, grid:{ color:'rgba(255,255,255,.07)' } },
+                 x:{ ticks:{ color:'rgba(255,255,255,.64)', font:{ size:11 } }, grid:{ display:false } } } }
+    })
+  }
+}
+
+// ── FREQUÊNCIA ──
+// Lida dos exercícios marcados no app (cada marcação fica gravada com dia, hora e treino).
+let freqWeeks = 8
+function renderFrequencia(s, body) {
+  const treinos = s.treinos || []
+  if (!treinos.length) {
+    body.innerHTML = `<div class="empty">${s.has_plan ? 'Este aluno ainda não marcou nenhum exercício como feito.' : 'Este aluno ainda não fez o check-up, então não tem treinos.'}</div>`
+    return
+  }
+  const feitos = treinos.filter(t => t.full)
+  const t7 = treinosDesde(feitos, 7)
+  const hoje = todayStart(), seg = mondayOf(hoje)
+  // Treinos por semana (segunda a domingo)
+  const porSemana = (inicio) => { const a = inicio.getTime(), b = a + 7*DAY; return feitos.filter(t => { const x = keyToDate(t.day).getTime(); return x >= a && x < b }) }
+  const semanas = []
+  for (let w = freqWeeks - 1; w >= 0; w--) { const ini = new Date(seg); ini.setDate(ini.getDate() - 7*w); semanas.push({ ini, ts: porSemana(ini) }) }
+  // Média das 4 semanas fechadas antes desta (sem contar semanas antes do 1º treino)
+  const primeiro = keyToDate(treinos[treinos.length-1].day)
+  const fechadas = semanas.slice(0, -1).filter(w => w.ini.getTime() + 7*DAY > primeiro.getTime()).slice(-4)
+  const media = fechadas.length ? (fechadas.reduce((a,w) => a + w.ts.length, 0) / fechadas.length) : null
+  const mediaTxt = media == null ? '—' : media.toFixed(1).replace('.', ',')
+
+  const kpis = `<div class="kpis sec">
+    <div class="kpi"><div class="kpi-v" style="color:${IDX_COLOR[agoClass(s.last_ago)==='none'?'none':agoClass(s.last_ago)]}">${agoText(s.last_ago)}</div><div class="kpi-l">Último treino${s.last_treino?' · '+fmt(s.last_treino):''}</div></div>
+    <div class="kpi"><div class="kpi-v">${t7.length}</div><div class="kpi-l">Treinos feitos nos últimos 7 dias</div></div>
+    <div class="kpi"><div class="kpi-v">${mediaTxt} <small>por semana</small></div><div class="kpi-l">Média das últimas ${fechadas.length || 4} semanas (meta: 3)</div></div>
+    <div class="kpi"><div class="kpi-v">${s.has_plan ? `${s.completed_weeks} <small>de 4</small>` : '—'}</div><div class="kpi-l">Semanas completas no Mês ${s.plan_month+1} (A, B e C feitos)</div></div>
   </div>`
 
-  // Cards por check-up, legíveis
-  const cardsHtml = checks.slice().reverse().map((c,i) => {
-    // O que o aluno marcou em cada teste
-    let testsHtml = ''
-    const ans = c.answers && typeof c.answers==='object' ? c.answers : {}
-    const testIds = Object.keys(TESTE_INFO)
-    testIds.forEach(tid=>{
-      const marked = Array.isArray(ans[tid]) ? ans[tid] : []
-      const ti = TESTE_INFO[tid]
-      if (!ti) return
-      const opts = marked.map(oid=>ti.opts[oid]).filter(Boolean)
-      if (!opts.length) return
-      testsHtml += `<div class="av-test">
-        <div class="av-test-name">${ti.title}</div>
-        ${opts.map(o=>`<div class="av-test-opt${o===(ti.opts.ok)?' ok':''}">${o===(ti.opts.ok)?'✅ ':'⚠️ '}${o}</div>`).join('')}
-      </div>`
-    })
-    let rows = ''
-    if (c.scores && typeof c.scores==='object') {
-      SIGNAL_ORDER2.forEach(sig=>{
-        const v = c.scores[sig]
-        if (typeof v!=='number' || v<=0) return
-        const st = avStatus(v)
-        const lbl = SIGNAL_LABELS[sig]||{n:sig,d:sig}
-        rows += `<div class="av-cat"><span class="l">${lbl.n}<div style="font-size:9px;color:var(--muted)">${lbl.d}</div></span><span class="v">${v}</span></div>
-          <div class="av-bar"><div class="av-fill" style="width:${Math.min(100,v)}%;background:${avColors[sig]||'var(--orange)'}"></div></div>`
-      })
-      if (!rows) rows = '<div class="empty" style="padding:10px">Sem scores numéricos neste check-up</div>'
-    }
-    const st = avStatus(nScore(c))
-    return `<div class="av-item" onclick="this.querySelector('.av-inner').classList.toggle('open')">
-      <div class="av-top">
-        <span class="av-date">${fmt(c.created_at)} <span style="color:var(--muted);font-weight:400">· Nível ${c.nivel||'—'}</span></span>
-        <span style="display:flex;align-items:center;gap:8px">
-          <span class="av-status ${st.c}">${st.t}</span>
-          <span class="av-score">${nScore(c)}</span>
-        </span>
-      </div>
-      <div class="av-inner">
-        ${testsHtml ? `<div class="av-tests-block"><div class="av-tests-title">O que marcou em cada teste</div>${testsHtml}</div>` : ''}
-        ${rows ? `<div class="av-scores-block"><div class="av-tests-title">Scores por sinal</div>${rows}</div>` : ''}
-      </div>
-    </div>`
+  // Barras por semana
+  const maxN = Math.max(4, ...semanas.map(w => w.ts.length))
+  const bars = semanas.map((w, i) => {
+    const n = w.ts.length, cls = n >= 3 ? 'g' : n >= 1 ? 'a' : ''
+    return `<div class="wk-col" title="${n} treino(s) na semana de ${fmtShort(w.ini)}"><span class="wk-num">${n}</span><div class="wk-bar ${cls}" style="height:${Math.round(n / maxN * 110)}px"></div></div>`
   }).join('')
+  const labs = semanas.map((w, i) => `<span class="${i===semanas.length-1?'now':''}">${i===semanas.length-1 ? 'Esta' : fmtShort(w.ini)}</span>`).join('')
+  const goalBottom = Math.round(3 / maxN * 110) + 22
+  const barsHtml = `<div class="sec"><div class="sec-t">Treinos por semana</div><div class="sec-s">Treinos feitos em cada semana (segunda a domingo). A linha marca a meta de 3.</div>
+    <div class="box"><div class="wk-bars" style="--n:${semanas.length}"><div class="wk-goal" style="bottom:${goalBottom}px"><span>meta 3</span></div>${bars}</div><div class="wk-lab" style="--n:${semanas.length}">${labs}</div></div></div>`
 
-  body.innerHTML = chartHtml + cardsHtml
-
-  if (datasets.length && typeof Chart !== 'undefined') {
-    if (avChart) avChart.destroy()
-    const ctx = document.getElementById(chartId)
-    if (ctx) {
-      avChart = new Chart(ctx, {
-        type:'line',
-        data:{ labels, datasets },
-        options:{
-          responsive:true, maintainAspectRatio:false,
-          plugins:{ legend:{ display:false } },
-          scales:{
-            y:{ min:0, max:100, ticks:{ stepSize:20, color:'#8A8A87', font:{ size:10 } }, grid:{ color:'rgba(255,255,255,.05)' } },
-            x:{ ticks:{ color:'#8A8A87', font:{ size:10 } }, grid:{ display:false } }
-          }
-        }
-      })
+  // Calendário dia a dia
+  const porDia = new Map()
+  treinos.forEach(t => { if (!porDia.has(t.day)) porDia.set(t.day, []); porDia.get(t.day).push(t) })
+  const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']
+  let cal = '<span></span>' + ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d => `<span class="cal-h">${d}</span>`).join('')
+  semanas.slice().reverse().forEach(w => {
+    cal += `<span class="cal-wk">${fmtShort(w.ini)}</span>`
+    for (let d = 0; d < 7; d++) {
+      const dia = new Date(w.ini); dia.setDate(dia.getDate() + d)
+      const k = dayKey(dia), ts = (porDia.get(k) || []).sort((a,b) => a.s.localeCompare(b.s))
+      const fut = dia > hoje, isHoje = k === dayKey(hoje)
+      const num = dia.getDate() === 1 ? `<b>1 ${MESES[dia.getMonth()]}</b>` : dia.getDate()
+      const tags = ts.map(t => `<span class="tg ${t.full?'full':'part'}" title="Treino ${t.s.toUpperCase()}: ${t.n} exercício(s)">${t.s === '?' ? '•' : t.s.toUpperCase()}</span>`).join('')
+      cal += `<div class="cal-d${fut?' fut':''}${isHoje?' today':''}${ts.length?' has':''}"><span class="n">${num}</span><span class="cal-tags">${tags}</span></div>`
     }
-  }
+  })
+  const calHtml = `<div class="sec"><div class="sec-t">Dia a dia</div><div class="sec-s">O app não fixa dia da semana: o aluno faz os treinos A, B e C quando quiser. Aqui aparece o que ele realmente fez em cada dia.</div>
+    <div class="box"><div class="cal">${cal}</div>
+    <div class="legend"><span><span class="tg full">A</span>treino feito (3 ou mais exercícios marcados)</span><span><span class="tg part">A</span>só começou (1 ou 2 exercícios)</span><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--or);display:inline-block"></span>hoje</span></div>
+    <div style="margin-top:12px">${freqWeeks < 26 ? `<button class="btn btn-s btn-ghost" onclick="freqWeeks=26;renderProfileTab()">Ver últimos 6 meses</button>` : `<button class="btn btn-s btn-ghost" onclick="freqWeeks=8;renderProfileTab()">Ver só as últimas 8 semanas</button>`}</div></div></div>`
+
+  body.innerHTML = kpis + barsHtml + calHtml
 }
 
 // ── EXERCÍCIOS ──
@@ -1058,132 +1237,76 @@ function extraIdsByPrescrito(exId, plan) {
   return (plan||[]).some(treino => Array.isArray(treino) && treino.includes(exId))
 }
 
+// Mês mostrado na aba Exercícios (null = mês atual do aluno)
+let exMonth = null
+// Avaliação ligada a cada mês: 1ª avaliação → Mês 1, reavaliação → Mês 2...
+// Só vale quando o número de avaliações bate com o mês atual (senão o aluno refez
+// o check-up sem mudar de mês e não dá para saber qual avaliação gerou qual mês).
+function avaliacaoDoMes(s, m) {
+  const ch = (s.checkups || []).slice().sort((a,b) => new Date(a.created_at) - new Date(b.created_at))
+  return (s.has_plan && ch.length === s.plan_month + 1) ? ch[m] || null : null
+}
+function verMes(m) { exMonth = m; activeTab = 'exercicios'; switchTab('exercicios'); $('modal').scrollTop = 0 }
+
 function renderExercicios(s, body) {
-  // Plano vigente: reconstruímos EXATAMENTE o que o app gera para o mês atual
-  // (renderPlanView + showSessionFromPlan): signal_tiers + prev_signals + respostas
-  // do check-up → exercícios por treino, já com os gerais até 5–6. O campo exercicios
-  // do banco pode ficar desatualizado em várias situações (avanço de mês com save
-  // vazio, visualização de mês passado, sessão ainda não aberta), por isso usamos
-  // sempre o reconstruído — que corresponde ao que o aluno VÊ ao abrir o app.
-  const rebuilt = rebuildPlanForStudent(s)
-  const sess = s.latestSession || {}
-  const planRaw = rebuilt
-  const sessEx = (sess.session_exercises && typeof sess.session_exercises==='object') ? sess.session_exercises : (s.sessions?.[0]?.session_exercises && typeof s.sessions[0].session_exercises==='object' ? s.sessions[0].session_exercises : {})
-  const pmonth = sess.plan_month ?? s.sessions?.[0]?.plan_month ?? null
+  if (!s.latestCheckup && !s.has_plan) { body.innerHTML = '<div class="empty">Este aluno ainda não fez o check-up, então ainda não tem plano.</div>'; return }
+  const atual = s.plan_month
+  const m = (exMonth == null || exMonth > atual) ? atual : exMonth
   const dias = ['Treino A','Treino B','Treino C']
-  // Sinais que a aluna marcou na avaliação mais recente (filtra o motivo por achado real)
+  // Seletor de mês: o atual e os anteriores
+  const seletor = atual > 0 ? `<div class="mes-sel">${Array.from({ length: atual + 1 }, (_, i) =>
+    `<button class="mes-btn${i===m?' on':''}" onclick="verMes(${i})">Mês ${i+1}${i===atual?' · atual':''}</button>`).join('')}</div>` : ''
+  const av = avaliacaoDoMes(s, m)
+  const avTxt = av ? ` Montado a partir da avaliação de ${fmt(av.created_at)}.` : ''
+
+  // ── Mês passado: só leitura ──
+  if (m < atual) {
+    const plano = planoDoMes(s, m)
+    // Motivo pelos achados da avaliação daquele mês (sem ela, mostra todos os sinais do exercício)
+    const flaggedAv = av ? flaggedSignals({ latestCheckup: av }) : null
+    const cards = plano ? plano.map((ids, i) => `<div class="plan-card"><h5>${dias[i]}<small>${plural(ids.length,'exercício','exercícios')}</small></h5>
+      ${ids.map(id => `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${esc(exName(id))}</div><div class="plan-ex-reason">${esc(exReason(id, flaggedAv) || 'sem achado')}</div></div></div>`).join('')}</div>`).join('') : ''
+    body.innerHTML = `<div class="sec">${seletor}
+      <div class="plan-head"><span class="sec-t" style="margin:0">Treinos que recebeu no Mês ${m+1}</span></div>
+      <div class="sec-s">${plano ? 'Lista que o app gravou para este mês.' + avTxt : 'A lista deste mês não foi gravada. O app só guarda a lista de cada mês desde 13/nov/2026.'}</div>
+      ${plano ? `<div class="plan-grid">${cards}</div>` : ''}</div>`
+    return
+  }
+
+  // ── Mês atual: editável ──
+  // Reconstruímos EXATAMENTE o que o app gera (signal_tiers + prev_signals +
+  // respostas do check-up + bloqueios + preenchimento até 5–6).
+  const planRaw = rebuildPlanForStudent(s)
   const flagged = flaggedSignals(s)
-  // Para cada treino: usa o plano reconstruído fielmente ao app (já vem com gerais
-  // até 5–6, na mesma ordem GERAL_ORDEM). sessEx pode conter dados de mês anterior,
-  // por isso é ignorado na base (só usado para o aviso de "treino aberto no app").
   const plan = (planRaw && planRaw.length && planRaw.some(t => Array.isArray(t) && t.length)) ? planRaw : null
-  let planHtml = ''
-  if (plan && plan.length) {
-    const visited = [0,1,2].filter(i => Array.isArray(sessEx['sess_'+i]) && sessEx['sess_'+i].length)
-    const visitedNote = `<div style="font-size:10px;color:var(--muted);margin:-6px 0 8px">Lista reconstruída fielmente do que o app gera no mês atual (tiers + catálogo). ${visited.length?`Treinos já abertos por ela no app: ${visited.map(i=>dias[i]).join(', ')}.`:'Ela ainda não abriu nenhum treino no app.'}</div>`
-    // ids já presentes como extra (para saber se o botão × remove de verdade ou abre o seletor)
-    const extraIds = new Set((s.extras||[]).filter(e=>e.active).map(e=>e.exercise_id))
-    const blockedIds = new Set((s.blocks||[]).filter(b=>b.active).map(b=>b.exercise_id))
-    const uid = s.id
-    // extras de um treino específico (session_idx). Migração antiga: session_idx null → 0.
-    const extrasOfT = t => (s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t && !extraIdsByPrescrito(e.exercise_id, plan))
-    planHtml = `<div class="plan-badge m">Mês ${(pmonth!=null ? Number(pmonth)+1 : '—')}</div>
-      ${visitedNote}
-      <div class="plan-grid">${plan.map((ids,i)=> {
-        const exT = extrasOfT(i)
-        return `<div class="plan-card" data-treino="${i}" data-user="${uid}"><h5>${dias[i]||('Treino '+(i+1))}</h5>
-          ${(Array.isArray(ids)&&ids.length)||exT.length ? [...(Array.isArray(ids)?ids:[]), ...exT.map(e=>e.exercise_id)].map((id,idx)=>{const isManual = idx >= (Array.isArray(ids)?ids.length:0); const r=exReason(id, flagged); const isExtra=extraIds.has(id); const isBlocked=blockedIds.has(id); return `<div class="plan-ex${isBlocked?' blocked':''}${isManual?' manual':''}"><span class="pip"></span><span class="plan-ex-name">${exName(id)}</span>${isManual?'<span class="plan-ex-manual-tag">manual</span>':(isBlocked?'<span class="plan-ex-block-tag">bloqueado</span>':(r?`<span class="plan-ex-reason">${r}</span>`:'<span class="plan-ex-none">sem achado</span>'))}<button class="plan-ex-rm" title="${isBlocked?'Desbloquear este exercício':(isExtra?'Remover exercício extra':'Bloquear este exercício no app')}" data-treino-i="${i}" onclick="onRemEx('${uid}','${i}','${id}',${isExtra},${isBlocked})">${isBlocked?'✓':'×'}</button></div>`}).join('') : '<div class="plan-empty">Sem exercícios</div>'}
-          <button class="plan-ex-add" onclick="openExPicker('${uid}','${i}')">+ Adicionar exercício</button>
-        </div>`
-      }).join('')}
-      </div>`
-  } else {
-    planHtml = '<div class="empty" style="padding:20px">Nenhum plano de exercícios registrado</div>'
-  }
-  // ── Frequência mensal (grade semanal: Seg=Treino A · Qua=B · Sex=C) ──
-  const freqHtml = makeFreqGrid(s)
-  body.innerHTML = `<div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px">📋 Plano vigente — treinos A/B/C</div>
-  ${planHtml}
-  <div style="font-size:11px;font-weight:700;color:var(--text);margin:14px 0 6px">📅 Frequência de treinos</div>
-  ${freqHtml}`
+  if (!plan) { body.innerHTML = '<div class="empty">Nenhum plano de exercícios registrado.</div>'; return }
+  const extraIds = new Set((s.extras||[]).filter(e=>e.active).map(e=>e.exercise_id))
+  const blocked = (s.blocks||[]).filter(b => b.active)
+  const uid = s.id
+  // extras de um treino específico (session_idx). Migração antiga: session_idx null → 0.
+  const extrasOfT = t => (s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t && !extraIdsByPrescrito(e.exercise_id, plan))
+  const cards = plan.map((ids, i) => {
+    const base = Array.isArray(ids) ? ids : []
+    const all = [...base, ...extrasOfT(i).map(e => e.exercise_id)]
+    const rows = all.length ? all.map((id, idx) => {
+      const isManual = idx >= base.length, isExtra = extraIds.has(id)
+      const title = isExtra ? 'Remover este exercício adicionado' : 'Bloquear (tira do treino no app)'
+      return `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${esc(exName(id))}</div>${isManual ? '<span class="plan-ex-tag man">Adicionado por você</span>' : `<div class="plan-ex-reason">${esc(exReason(id, flagged) || 'sem achado')}</div>`}</div>
+        <button class="plan-ex-rm" title="${title}" aria-label="${title}: ${esc(exName(id))}" onclick="onRemEx('${uid}','${i}','${id}',${isExtra},false)">×</button></div>`
+    }).join('') : '<div class="plan-empty">Sem exercícios</div>'
+    return `<div class="plan-card" data-treino="${i}" data-user="${uid}"><h5>${dias[i]}<small>${plural(all.length,'exercício','exercícios')}</small></h5>${rows}
+      <button class="plan-ex-add" onclick="openExPicker('${uid}','${i}')">+ Adicionar exercício</button></div>`
+  }).join('')
+  const blkHtml = blocked.length ? `<div class="sec"><div class="sec-t">Bloqueados para este aluno</div>
+    <div class="sec-s">Não aparecem em nenhum treino dele, neste mês nem nos próximos. O app põe outro exercício geral no lugar.</div>
+    <div class="box">${blocked.map(b => `<div class="plan-ex blocked"><div class="txt"><div class="plan-ex-name">${esc(exName(b.exercise_id))}</div></div>
+      <button class="btn btn-s btn-ghost" onclick="onRemEx('${uid}','0','${b.exercise_id}',false,true)">Desbloquear</button></div>`).join('')}</div></div>` : ''
+  body.innerHTML = `<div class="sec">${seletor}
+    <div class="plan-head"><span class="sec-t" style="margin:0">Treinos do Mês ${m+1}</span><span class="chip">Semana ${Math.min(4, s.completed_weeks+1)} de 4</span></div>
+    <div class="sec-s">É a lista que o aluno vê no app agora.${avTxt} Use × para tirar um exercício e "+ Adicionar exercício" para incluir outro.</div>
+    <div class="plan-grid">${cards}</div></div>${blkHtml}`
 }
 
-// Grade semanal do mês atual: seg=Treino A, qua=Treino B, sex=Treino C.
-// ✔ = fez (3+ exercícios marcados naquele dia/treino) · ◐ = parcial (1–2) ·
-// ✖ = faltou (dia já passou sem registro) · — = futuro.
-function makeFreqGrid(s) {
-  const today = new Date(); today.setHours(0,0,0,0)
-  const y = today.getFullYear(), mo = today.getMonth()
-  const dim = new Date(y, mo + 1, 0).getDate()
-  const dir = (d, key) => `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}|${key}`
-  const byDay = new Map()
-  ;(s.logs||[]).forEach(l => {
-    if (!l.checked || !l.done_at) return
-    if (!/^\d{4}-\d{2}-\d{2}/.test(l.done_at)) return
-    const key = ['a','b','c'].includes(l.session_id) ? l.session_id : 'a'
-    const k = dir(l.done_at.slice(0,10), key)
-    if (!byDay.has(k)) byDay.set(k, new Set())
-    byDay.get(k).add(l.exercise_id)
-  })
-  const slot = (day, key) => {
-    if (day < 1 || day > dim) return null
-    const d = new Date(y, mo, day); d.setHours(0,0,0,0)
-    const cnt = (byDay.get(dir(day, key)) || new Set()).size
-    if (cnt >= 3) return { cls:'fez', ic:'✔' }
-    if (cnt >= 1) return { cls:'parc', ic:'◐' }
-    if (d < today) return { cls:'nao', ic:'✖' }
-    return { cls:'fut', ic:'—' }
-  }
-  const names = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
-  const firstMIdx = (new Date(y, mo, 1).getDay() + 6) % 7 // 0 = segunda
-  const weeks = Math.ceil((firstMIdx + dim) / 7)
-  const cols = [{ lab:'Treino A', off:0, key:'a' }, { lab:'Treino B', off:2, key:'b' }, { lab:'Treino C', off:4, key:'c' }]
-  let rows = '', fez = 0, passou = 0
-  for (let w = 0; w < weeks; w++) {
-    const monday = 1 + w * 7 - firstMIdx
-    rows += `<div class="freq-row"><div class="freq-wk">Sem ${w+1}</div>${cols.map(c => {
-      const day = monday + c.off
-      const st = slot(day, c.key)
-      if (!st) return '<div class="freq-slot fut"><span class="fd">'+c.lab+'</span><span class="fs">—</span></div>'
-      const isToday = day === today.getDate()
-      if (st.cls === 'fez') fez++
-      if (st.cls !== 'fut') passou++
-      return `<div class="freq-slot ${st.cls}${isToday?' today':''}"><span class="fd">${c.lab} · ${day}/${mo+1}${isToday?' (hoje)':''}</span><span class="fs">${st.ic}</span></div>`
-    }).join('')}</div>`
-  }
-  const summ = passou ? ` ${fez} de ${passou} treinos feitos` : ' (mês começou há pouco)'
-  return `<div class="freq-wrap">
-    <div class="freq-sum">📆 ${names[mo]} ${y}${summ}</div>
-    <div class="freq-hdr"><span>${names[mo]}</span><span>Seg<br>Treino A</span><span>Qua<br>Treino B</span><span>Sex<br>Treino C</span></div>
-    ${rows}
-    <div class="freq-legend">✔ fez &nbsp;·&nbsp; ◐ parcial &nbsp;·&nbsp; ✖ faltou &nbsp;·&nbsp; — futuro</div>
-  </div>`
-}
-
-// ── EXTRAS ──
-function renderExtras(s) {
-  const el = $('modal-extras')
-  const extras = s.extras||[]
-  el.innerHTML = `<div class="extra-title">📌 Exercícios extras</div>
-    <div class="extra-add">
-      <input type="text" id="extra-search" placeholder="Adicionar exercício (nome ou ID)..." onkeydown="if(event.key==='Enter')addExtra('${s.id}')">
-      <button class="btn btn-s" onclick="addExtra('${s.id}')">+</button>
-    </div>
-    <div id="extra-list"></div>`
-  renderExtraList(s)
-}
-function renderExtraList(s) {
-  const list = $('extra-list')
-  const extras = s.extras||[]
-  if (!extras.length) { list.innerHTML = '<div style="font-size:12px;color:var(--muted)">Nenhum exercício extra</div>'; return }
-  list.innerHTML = extras.map(e => `<div class="extra-item">
-    <span class="name">${e.exercise_id}</span>
-    <div>
-      <button class="toggle${e.active?' active':' inactive'}" onclick="toggleExtra('${e.id}','${s.id}')">${e.active?'Ativo':'Inativo'}</button>
-      <button class="del" onclick="delExtra('${e.id}','${s.id}')">✕</button>
-    </div>
-  </div>`).join('')
-}
 // Catálogo para o seletor inline (deriva de EX_NAME: inclui exercícios e blocos gerais)
 function catalogExercises() {
   return Object.entries(EX_NAME).map(([id,name]) => ({ id, name }))
@@ -1198,7 +1321,7 @@ function openExPicker(userId, treinoIdx) {
   if (!card) return
   const ex = document.createElement('div')
   ex.className = 'plan-ex-picker'
-  ex.innerHTML = `<input type="text" placeholder="Digite o nome do exercício..." data-picker-autofocus><div class="picker-hint">O exercício será adicionado apenas a este treino (aparece com a marca "manual" no app).</div><div class="picker-list"></div><div class="picker-actions"><button class="btn btn-s" onclick="closeExPicker(this)">Cancelar</button></div>`
+  ex.innerHTML = `<input type="text" placeholder="Digite o nome do exercício..." data-picker-autofocus><div class="picker-hint">Entra só neste treino do aluno.</div><div class="picker-list"></div><div class="picker-actions"><button class="btn btn-s" onclick="closeExPicker(this)">Cancelar</button></div>`
   card.appendChild(ex)
   const inp = ex.querySelector('input')
   renderPickerList(ex, inp.value)
@@ -1267,25 +1390,6 @@ async function toggleBlock(userId, exId) {
   }
   const { data } = await sb.from('protocol_blocks').select('*').eq('user_id', userId)
   if (data) s.blocks = data
-  renderProfileTab()
-}
-async function addExtra(userId) {
-  const inp = $('extra-search'); const val = inp?.value.trim().toLowerCase()
-  if (!val) return
-  const { error } = await sb.from('protocol_extras').insert({ user_id: userId, exercise_id: val, added_by: currentUser?.id })
-  if (error) { alert('Erro: '+error.message); return }
-  inp.value=''
-  const s = allStudents.find(x => x.id === userId)
-  const { data } = await sb.from('protocol_extras').select('*').eq('user_id', userId)
-  if (data) s.extras = data
-  renderProfileTab()
-}
-async function toggleExtra(extId, userId) {
-  const s = allStudents.find(x => x.id === userId)
-  const e = s.extras.find(x => x.id == extId)
-  if (!e) return
-  await sb.from('protocol_extras').update({ active: !e.active }).eq('id', extId)
-  e.active = !e.active
   renderProfileTab()
 }
 async function delExtra(extId, userId) {
