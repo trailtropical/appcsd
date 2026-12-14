@@ -220,7 +220,12 @@ details.av-old .inner{padding:4px 16px 16px;border-top:1px solid var(--line)}
 .plan-ex-picker input{width:100%;padding:9px 10px;border:1px solid var(--line2);border-radius:8px;font-size:14px;font-family:inherit;background:var(--card);color:var(--txt);outline:none}
 .plan-ex-picker input:focus{border-color:var(--or)}
 .picker-hint{font-size:12px;color:var(--dim);margin:6px 2px}
-.picker-list{max-height:200px;overflow-y:auto}
+.picker-list{max-height:280px;overflow-y:auto}
+.picker-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 2px 2px}
+.picker-chip{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+.picker-chip:hover{border-color:var(--or);color:var(--or)}
+.picker-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:8px 6px 2px}
+.picker-ach{font-size:11.5px;color:var(--dim);margin-top:2px;line-height:1.35}
 .picker-item{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;font-size:13px}
 .picker-item:hover{background:var(--card2)}
 .picker-item .name{flex:1;min-width:0}
@@ -1311,6 +1316,63 @@ function renderExercicios(s, body) {
 function catalogExercises() {
   return Object.entries(EX_NAME).map(([id,name]) => ({ id, name }))
 }
+// Busca do seletor: nome do exercício + achado(s) que ele trata (SIGNAL_POOL) + motivo dos gerais.
+// Ignora acento, maiúsculas e palavras de ligação; todas as palavras digitadas precisam aparecer.
+const BUSCA_IGNORAR = new Set(['de','do','da','dos','das','e','o','a','os','as','no','na','em','c','com','p','para'])
+function normBusca(t) { return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase() }
+function palavrasBusca(t) { return normBusca(t).split(/[^a-z0-9]+/).filter(w => w && !BUSCA_IGNORAR.has(w)) }
+// exercício → [{sig, meses:[1,2,3]}] em que mês(es) do plano ele entra por aquele achado
+const EX_ACHADOS = (() => {
+  const m = {}
+  Object.keys(SIGNAL_POOL).forEach(sig => {
+    SIGNAL_POOL[sig].forEach((spot, mi) => {
+      Object.values(spot).forEach(ids => ids.forEach(id => {
+        const l = (m[id] = m[id] || [])
+        let e = l.find(x => x.sig === sig); if (!e) { e = { sig, meses: [] }; l.push(e) }
+        if (!e.meses.includes(mi+1)) e.meses.push(mi+1)
+      }))
+    })
+  })
+  // Extras do tornozelo fora do SIGNAL_POOL (mesma regra do REASONS_SIG)
+  ;['e_saltos_quad','e_joelho_parede'].forEach(id => { if (!(m[id]||[]).some(x => x.sig === 'tornozelo')) (m[id]=m[id]||[]).push({ sig:'tornozelo', meses:[] }) })
+  return m
+})()
+// Junta os achados de vários ids com o mesmo nome (ex.: Step-Down serve a propriocepção e a controle de quadril)
+function achadosDe(ids) {
+  const m = {}
+  ids.forEach(id => (EX_ACHADOS[id]||[]).forEach(x => { const e = (m[x.sig] = m[x.sig] || []); x.meses.forEach(n => { if (!e.includes(n)) e.push(n) }) }))
+  return SIGNAL_ORDER2.filter(sig => m[sig]).map(sig => ({ sig, meses: m[sig].sort() }))
+}
+function achadosTxt(ids) {
+  const l = achadosDe(ids)
+  if (l.length) return l.map(x => SIGNAL_LABEL[x.sig] + (x.meses.length ? ` (Mês ${x.meses.join(', ')})` : '')).join(' · ')
+  const g = ids.map(id => REASON_GERAL[id]).find(Boolean)
+  return g ? `Geral · ${g}` : ''
+}
+function buscarExercicios(q) {
+  const ws = palavrasBusca(q)
+  // um item por nome (o primeiro id é o que entra como extra)
+  const porNome = {}
+  catalogExercises().forEach(it => { (porNome[it.name] = porNome[it.name] || { id: it.id, name: it.name, ids: [] }).ids.push(it.id) })
+  const all = Object.values(porNome)
+  if (!ws.length) return all.map(it => ({ ...it, rank: 2 }))
+  const out = []
+  all.forEach(it => {
+    const nome = normBusca(it.name + ' ' + it.ids.join(' '))
+    const ach = achadosDe(it.ids)
+    const extra = ach.map(x => SIGNAL_LABEL[x.sig] + ' ' + (SIGNAL_LABELS[x.sig]?.n||'')).join(' ') + ' ' + it.ids.map(id => REASON_GERAL[id] ? 'geral ' + REASON_GERAL[id] : '').join(' ')
+    const tudo = nome + ' ' + normBusca(extra)
+    if (!ws.every(w => tudo.includes(w))) return
+    // nome bate tudo → primeiro; senão, veio pelo achado. Dentro do grupo, pelo primeiro mês em que entra no plano.
+    const mes = Math.min(9, ...ach.filter(x => ws.every(w => tudo.includes(w))).flatMap(x => x.meses))
+    out.push({ ...it, rank: ws.every(w => nome.includes(w)) ? 0 : 1, mes })
+  })
+  return out.sort((a,b) => a.rank - b.rank || a.mes - b.mes)
+}
+function pickerChip(btn) {
+  const picker = btn.closest('.plan-ex-picker'); const inp = picker.querySelector('input')
+  inp.value = btn.dataset.q; renderPickerList(picker, inp.value); inp.focus()
+}
 function exAlreadyExtra(userId, id) {
   const s = allStudents.find(x => x.id === userId)
   return (s && s.extras || []).some(e => e.exercise_id === id && e.active)
@@ -1321,7 +1383,7 @@ function openExPicker(userId, treinoIdx) {
   if (!card) return
   const ex = document.createElement('div')
   ex.className = 'plan-ex-picker'
-  ex.innerHTML = `<input type="text" placeholder="Digite o nome do exercício..." data-picker-autofocus><div class="picker-hint">Entra só neste treino do aluno.</div><div class="picker-list"></div><div class="picker-actions"><button class="btn btn-s" onclick="closeExPicker(this)">Cancelar</button></div>`
+  ex.innerHTML = `<input type="text" placeholder="Nome do exercício ou achado (ex.: quadril, tornozelo)..." data-picker-autofocus><div class="picker-chips">${SIGNAL_ORDER2.map(sig => `<button type="button" class="picker-chip" data-q="${esc(SIGNAL_LABEL[sig])}" onclick="pickerChip(this)">${esc(SIGNAL_LABELS[sig].n)}</button>`).join('')}</div><div class="picker-hint">Entra só neste treino do aluno.</div><div class="picker-list"></div><div class="picker-actions"><button class="btn btn-s" onclick="closeExPicker(this)">Cancelar</button></div>`
   card.appendChild(ex)
   const inp = ex.querySelector('input')
   renderPickerList(ex, inp.value)
@@ -1335,11 +1397,16 @@ function closeExPicker(btnEl) {
 }
 function renderPickerList(picker, q) {
   const listEl = picker.querySelector('.picker-list')
-  const ql = (q||'').trim().toLowerCase()
-  let items = catalogExercises()
-  if (ql) items = items.filter(it => it.name.toLowerCase().includes(ql) || it.id.toLowerCase().includes(ql))
-  if (!items.length) { listEl.innerHTML = '<div class="picker-hint">Nenhum exercício encontrado.</div>'; return }
-  listEl.innerHTML = items.slice(0, 40).map(it => `<div class="picker-item"><span class="name">${it.name}</span><span class="tag">${it.id}</span><button class="pickit" onclick="commitExtra(this,'${it.id}')">+</button></div>`).join('')
+  const items = buscarExercicios(q)
+  if (!items.length) { listEl.innerHTML = '<div class="picker-hint">Nenhum exercício encontrado. Tente uma palavra só (ex.: quadril).</div>'; return }
+  const temNome = items.some(it => it.rank === 0), temAchado = items.some(it => it.rank === 1)
+  let html = ''
+  items.slice(0, 80).forEach((it, i) => {
+    if (temNome && temAchado && (i === 0 || items[i-1].rank !== it.rank)) html += `<div class="picker-grp">${it.rank === 0 ? 'Pelo nome' : 'Indicados para esse achado'}</div>`
+    const ach = achadosTxt(it.ids || [it.id])
+    html += `<div class="picker-item"><div class="name"><div>${esc(it.name)}</div>${ach ? `<div class="picker-ach">${esc(ach)}</div>` : ''}</div><button class="pickit" onclick="commitExtra(this,'${it.id}')">+</button></div>`
+  })
+  listEl.innerHTML = html
 }
 // Confirma a adição do exercício (como extra, active) no treino em questão e re-renderiza a aba
 async function commitExtra(btnEl, exId) {
