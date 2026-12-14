@@ -221,6 +221,15 @@ details.av-old .inner{padding:4px 16px 16px;border-top:1px solid var(--line)}
 .plan-ex-picker input:focus{border-color:var(--or)}
 .picker-hint{font-size:12px;color:var(--dim);margin:6px 2px}
 .picker-list{max-height:280px;overflow-y:auto}
+.pickvid{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-size:12px;cursor:pointer;flex-shrink:0}
+.pickvid:hover{border-color:var(--or);color:var(--or)}
+.picker-ja{font-size:11px;color:var(--dim);font-style:italic;white-space:nowrap}
+.ex-vid-link{background:none;border:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ex-vid-link span{font-size:.75em;color:var(--or);margin-left:2px}
+.ex-vid-link:hover{color:var(--or)}
+.vid-overlay{position:fixed;inset:0;background:rgba(5,12,20,.88);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.vid-box{width:100%;max-width:760px;background:var(--card);border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.vid-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;font-weight:600}
 .picker-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 2px 2px}
 .picker-chip{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer}
 .picker-chip:hover{border-color:var(--or);color:var(--or)}
@@ -729,6 +738,9 @@ const EX_NAME = {
   e_step_lateral:'Step-Down Lateral', e_sentar_levantar_1pe:'Sentar e Levantar na Cadeira', e_salto_cong:'Salto e Congela', e_aterrissagem_unilat:'Aterrissagem Unilateral',
   e_deadbug:'Dead Bug', e_urso_estatico:'Urso Estático', e_toque_ombro_urso:'Toque de Ombros no Urso', e_pressao_anti_rot:'Anti-Rotação c/ Elástico', e_bird_dog:'Bird Dog'
 }
+// Vídeo de cada exercício (copiado do EX do index.html: mesmo vid). Atualizar junto se trocar um vídeo no app.
+const EX_VID = {'g_volta_mundo_4apoios':'6a54dec82c2f06556e0e0ef7','g_volta_mundo':'6a54dede0a9f72b511fbdb30','g_cocoras':'6a54e6240a9f72b511fbefb4','g_prancha':'6a54de5f0a7249098836dd59','g_panturrilha':'6a54deb92c2f06556e0e0e9c','g_equilibrio':'6a54e61e6bda3ac633cd7f78','g_stepdown':'6a67b75cab208488526e0974','g_terra':'6a54deb40a7249098836deca','e_cocoras':'6a54e6240a9f72b511fbefb4','e_meio_ajoel':'6a54e6181e490ba6e5ff98c0','e_pe_fechado':'6a54e61e6bda3ac633cd7f78','e_agach_ponta':'6a54e6133c9d9bf04f45ed85','e_saltos_quad':'6a54e62a3c9d9bf04f45edbf','e_joelho_parede':'6a91cc56b8cb77a9126afd5a','e_volta_mundo_4apoios':'6a54dec82c2f06556e0e0ef7','e_volta_mundo':'6a54dede0a9f72b511fbdb30','e_noventa':'6a54dec2453615a5c5ae7b22','e_iliopsoas':'6a54e6ce1e490ba6e5ff99d5','e_elev_pelv':'6a54dea33d8ea0afcdcb062e','e_coice':'6a54de9d0a9f72b511fbd9fc','e_bulg':'6a54dea77e2e4092887dad2e','e_prop_fechado':'6a54e61e6bda3ac633cd7f78','e_prop_ponta':'6a54e6133c9d9bf04f45ed85','e_prop_step':'6a67b75cab208488526e0974','e_plant':'6a54debe8c9a9181a2105568','e_step_esp':'6a67b75cab208488526e0974','e_skatista':'6a54deac8c9a9181a210550b','e_iliopsoas_esp':'6a54e6ce1e490ba6e5ff99d5','e_agach_salto':'6a54deb03c9d9bf04f45d869','e_prancha_lat':'6a54de65bb80b1338edbb5f6','e_escalador':'6a54de507e2e4092887dabe9','e_relogio_pe':'6a91cc67ba9e65956da34cd1','e_salto_lat_cong':'6a91cc6ecb84361f3454d75d','e_caminhada_ponta':'6a91cc3aa1adb2e9d492623a','e_iso_pant_1pe':'6a91cc459fa2c0570e3c3a83','e_plant_6kg':'6a54debe8c9a9181a2105568','e_caminhada_ponta_6kg':'6a91cc3aa1adb2e9d492623a','e_cossack_assist':'6a91cc367f584747a34f6138','e_cossack':'6a91cc3266ff92fe0131b051','e_shin_box':'6a92d1526e5e64f1eff47986','e_aviaozinho':'6a91cc52a1adb2e9d4926259','e_elev_lat_degrau':'6a91cc5ea1adb2e9d492626b','e_desliz_isoquit':'6a91cc63619f4f1a9226499d','e_copen_isom':'6a91cc2e03a5f237c689b5dd','e_desliz_unilat':'6a91cc5a0ee9e58ad80b92b5','e_copen_mov':'6a91cc4e03a5f237c689b5fa','e_prancha_lat_abd':'6a91cc6b07e388cdb3dee0ab','e_step_lateral':'6a91cc85b39e699fb51bd00a','e_sentar_levantar_1pe':'6a91cc7d24c2566c45709898','e_salto_cong':'6a91cc76b8cb77a9126afd83','e_aterrissagem_unilat':'6a91cc4a662f50c73d0de78c','e_deadbug':'6a91cc416b3b17990bb71592','e_urso_estatico':'6a91cc81cb84361f3454d78e','e_toque_ombro_urso':'6a91cc72ba9e65956da34ce3','e_pressao_anti_rot':'6a91cc2ab39e699fb51bcfb3','e_bird_dog':'6a91cc3e7f584747a34f615c'}
+const VTURB_BASE = 'https://scripts.converteai.net/5129f968-9c0f-495d-9f4c-842e6c88a022/players/'
 function exName(id) { return EX_NAME[id] || id || '—' }
 
 // Gerais na mesma ordem do GERAL_ORDEM do app (ver geralOrdemIds).
@@ -1237,10 +1249,8 @@ function renderFrequencia(s, body) {
 }
 
 // ── EXERCÍCIOS ──
-// Um extra que já consta no plano prescrito não precisa ser duplicado (o app também o filtra)
-function extraIdsByPrescrito(exId, plan) {
-  return (plan||[]).some(treino => Array.isArray(treino) && treino.includes(exId))
-}
+// Extra que já está no MESMO treino não aparece duplicado (o app filtra só dentro do treino:
+// um exercício do Treino A adicionado no Treino C aparece no C).
 
 // Mês mostrado na aba Exercícios (null = mês atual do aluno)
 let exMonth = null
@@ -1270,7 +1280,7 @@ function renderExercicios(s, body) {
     // Motivo pelos achados da avaliação daquele mês (sem ela, mostra todos os sinais do exercício)
     const flaggedAv = av ? flaggedSignals({ latestCheckup: av }) : null
     const cards = plano ? plano.map((ids, i) => `<div class="plan-card"><h5>${dias[i]}<small>${plural(ids.length,'exercício','exercícios')}</small></h5>
-      ${ids.map(id => `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${esc(exName(id))}</div><div class="plan-ex-reason">${esc(exReason(id, flaggedAv) || 'sem achado')}</div></div></div>`).join('')}</div>`).join('') : ''
+      ${ids.map(id => `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${exNomeVideo(id)}</div><div class="plan-ex-reason">${esc(exReason(id, flaggedAv) || 'sem achado')}</div></div></div>`).join('')}</div>`).join('') : ''
     body.innerHTML = `<div class="sec">${seletor}
       <div class="plan-head"><span class="sec-t" style="margin:0">Treinos que recebeu no Mês ${m+1}</span></div>
       <div class="sec-s">${plano ? 'Lista que o app gravou para este mês.' + avTxt : 'A lista deste mês não foi gravada. O app só guarda a lista de cada mês desde 13/nov/2026.'}</div>
@@ -1289,14 +1299,14 @@ function renderExercicios(s, body) {
   const blocked = (s.blocks||[]).filter(b => b.active)
   const uid = s.id
   // extras de um treino específico (session_idx). Migração antiga: session_idx null → 0.
-  const extrasOfT = t => (s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t && !extraIdsByPrescrito(e.exercise_id, plan))
+  const extrasOfT = t => (s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t && !(plan[t]||[]).includes(e.exercise_id))
   const cards = plan.map((ids, i) => {
     const base = Array.isArray(ids) ? ids : []
     const all = [...base, ...extrasOfT(i).map(e => e.exercise_id)]
     const rows = all.length ? all.map((id, idx) => {
       const isManual = idx >= base.length, isExtra = extraIds.has(id)
       const title = isExtra ? 'Remover este exercício adicionado' : 'Bloquear (tira do treino no app)'
-      return `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${esc(exName(id))}</div>${isManual ? '<span class="plan-ex-tag man">Adicionado por você</span>' : `<div class="plan-ex-reason">${esc(exReason(id, flagged) || 'sem achado')}</div>`}</div>
+      return `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${exNomeVideo(id)}</div>${isManual ? '<span class="plan-ex-tag man">Adicionado por você</span>' : `<div class="plan-ex-reason">${esc(exReason(id, flagged) || 'sem achado')}</div>`}</div>
         <button class="plan-ex-rm" title="${title}" aria-label="${title}: ${esc(exName(id))}" onclick="onRemEx('${uid}','${i}','${id}',${isExtra},false)">×</button></div>`
     }).join('') : '<div class="plan-empty">Sem exercícios</div>'
     return `<div class="plan-card" data-treino="${i}" data-user="${uid}"><h5>${dias[i]}<small>${plural(all.length,'exercício','exercícios')}</small></h5>${rows}
@@ -1369,6 +1379,23 @@ function buscarExercicios(q) {
   })
   return out.sort((a,b) => a.rank - b.rank || a.mes - b.mes)
 }
+// ── Vídeo do exercício (mesmo player do app) ──
+function exNomeVideo(id) {
+  return EX_VID[id] ? `<button type="button" class="ex-vid-link" title="Ver vídeo" onclick="abrirVideo('${id}')">${esc(exName(id))} <span aria-hidden="true">▶</span></button>` : esc(exName(id))
+}
+function abrirVideo(id) {
+  const vid = EX_VID[id]; if (!vid) return
+  fecharVideo()
+  const ov = document.createElement('div')
+  ov.className = 'vid-overlay'; ov.id = 'vid-overlay'
+  ov.onclick = e => { if (e.target === ov) fecharVideo() }
+  ov.innerHTML = `<div class="vid-box" role="dialog" aria-modal="true" aria-label="Vídeo: ${esc(exName(id))}">
+    <div class="vid-head"><span>${esc(exName(id))}</span><button type="button" class="modal-close" style="position:static" aria-label="Fechar vídeo" onclick="fecharVideo()">×</button></div>
+    <div style="position:relative;padding:56.25% 0 0 0;background:#000"><iframe frameborder="0" allowfullscreen allow="fullscreen; autoplay; encrypted-media; picture-in-picture" src="${VTURB_BASE}${vid}/v4/embed.html" style="position:absolute;top:0;left:0;width:100%;height:100%" referrerpolicy="origin" title="Vídeo do exercício"></iframe></div></div>`
+  document.body.appendChild(ov)
+}
+function fecharVideo() { document.getElementById('vid-overlay')?.remove() }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('vid-overlay')) { e.stopImmediatePropagation(); fecharVideo() } }, true)
 function pickerChip(btn) {
   const picker = btn.closest('.plan-ex-picker'); const inp = picker.querySelector('input')
   inp.value = btn.dataset.q; renderPickerList(picker, inp.value); inp.focus()
@@ -1388,7 +1415,7 @@ function openExPicker(userId, treinoIdx) {
   const inp = ex.querySelector('input')
   renderPickerList(ex, inp.value)
   inp.addEventListener('input', () => renderPickerList(ex, inp.value))
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const first = ex.querySelector('.picker-item'); if (first) first.querySelector('.pickit')?.click() } })
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const first = ex.querySelector('.picker-item .pickit'); if (first) first.click() } })
   inp.focus()
 }
 function closeExPicker(btnEl) {
@@ -1397,6 +1424,10 @@ function closeExPicker(btnEl) {
 }
 function renderPickerList(picker, q) {
   const listEl = picker.querySelector('.picker-list')
+  const card = picker.closest('.plan-card'), t = card ? parseInt(card.getAttribute('data-treino'), 10) : -1
+  const s = card ? allStudents.find(x => x.id === card.getAttribute('data-user')) : null
+  let noTreino = new Set()
+  try { if (s) noTreino = new Set((((rebuildPlanForStudent(s)||[])[t]) || []).concat((s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t).map(e => e.exercise_id))) } catch(e) {}
   const items = buscarExercicios(q)
   if (!items.length) { listEl.innerHTML = '<div class="picker-hint">Nenhum exercício encontrado. Tente uma palavra só (ex.: quadril).</div>'; return }
   const temNome = items.some(it => it.rank === 0), temAchado = items.some(it => it.rank === 1)
@@ -1404,7 +1435,9 @@ function renderPickerList(picker, q) {
   items.slice(0, 80).forEach((it, i) => {
     if (temNome && temAchado && (i === 0 || items[i-1].rank !== it.rank)) html += `<div class="picker-grp">${it.rank === 0 ? 'Pelo nome' : 'Indicados para esse achado'}</div>`
     const ach = achadosTxt(it.ids || [it.id])
-    html += `<div class="picker-item"><div class="name"><div>${esc(it.name)}</div>${ach ? `<div class="picker-ach">${esc(ach)}</div>` : ''}</div><button class="pickit" onclick="commitExtra(this,'${it.id}')">+</button></div>`
+    const ja = (it.ids || [it.id]).some(id => noTreino.has(id))
+    const vidId = (it.ids || [it.id]).find(id => EX_VID[id])
+    html += `<div class="picker-item"><div class="name"><div>${esc(it.name)}${ja ? ' <span class="picker-ja">já está neste treino</span>' : ''}</div>${ach ? `<div class="picker-ach">${esc(ach)}</div>` : ''}</div>${vidId ? `<button class="pickvid" title="Ver vídeo" aria-label="Ver vídeo: ${esc(it.name)}" onclick="abrirVideo('${vidId}')">▶</button>` : ''}${ja ? '' : `<button class="pickit" title="Adicionar" onclick="commitExtra(this,'${it.id}')">+</button>`}</div>`
   })
   listEl.innerHTML = html
 }
