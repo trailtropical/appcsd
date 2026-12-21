@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>(()=>{const v='40';if(localStorage.getItem('csd_cache_version')!==v){if('caches'in window)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k))));if('serviceWorker'in navigator)navigator.serviceWorker.getRegistration().then(r=>r?.unregister());localStorage.setItem('csd_cache_version',v);if(!/type=recovery|access_token/.test(location.hash||''))location.href='./index.html'+location.search+(location.search?'&':'?')+'t='+Date.now()}})()</script>
+<script>(()=>{const v='41';if(localStorage.getItem('csd_cache_version')!==v){if('caches'in window)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k))));if('serviceWorker'in navigator)navigator.serviceWorker.getRegistration().then(r=>r?.unregister());localStorage.setItem('csd_cache_version',v);if(!/type=recovery|access_token/.test(location.hash||''))location.href='./index.html'+location.search+(location.search?'&':'?')+'t='+Date.now()}})()</script>
 <meta name="theme-color" content="#0F0F0E">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
@@ -2332,19 +2332,13 @@ async function loadUserData() {
   }
 
   // Carregar bloqueios de exercício (Fase 2): lista de e_* que o app deve OCULTAR
-  window._blocks = new Set()
-  window._blocksNovos = new Set()
+  // Linhas completas: session_idx (treino) e created_at decidem como cada uma vale
+  // (ver blocosDoTreino). select('*') não quebra se a coluna ainda não existir.
+  window._blockRows = []
   try {
     const { data: blocks } = await window._sbClient.from('protocol_blocks')
-      .select('exercise_id,created_at').eq('user_id', currentUser.id).eq('active', true)
-    if (blocks && blocks.length) {
-      // Bloqueios feitos a partir de 21/dez/2026 15:47 (BRT) saem sem repor;
-      // os anteriores continuam repostos pelo preenchimento (mesma data no admin.html).
-      const corte = Date.parse('2026-12-21T18:47:00Z')
-      const novo = b => { const t = Date.parse(b.created_at); return !isNaN(t) && t >= corte }
-      window._blocks = new Set(blocks.filter(b => !novo(b)).map(b => b.exercise_id))
-      window._blocksNovos = new Set(blocks.filter(novo).map(b => b.exercise_id))
-    }
+      .select('*').eq('user_id', currentUser.id).eq('active', true)
+    if (Array.isArray(blocks)) window._blockRows = blocks
   } catch (e) { console.warn('[CSD] blocks error:', e) }
 
   // Carregar profile (nome)
@@ -3485,6 +3479,21 @@ function showMonthAdvancePrompt() {
   document.body.appendChild(ov)
 }
 
+// Bloqueios do admin que valem para um treino (0=A,1=B,2=C). Sem session_idx
+// (antigos) valem para os três. Feitos a partir de 21/dez/2026 15:47 (BRT) saem
+// sem repor (novos); os anteriores são repostos pelo preenchimento (antigos).
+// Mesma regra do completarTreinos do admin.html.
+function blocosDoTreino(sessIdx) {
+  const corte = Date.parse('2026-12-21T18:47:00Z')
+  const rows = (window._blockRows || []).filter(b => b && b.exercise_id &&
+    (b.session_idx == null || Number(b.session_idx) === sessIdx))
+  const novo = b => { const t = Date.parse(b.created_at); return !isNaN(t) && t >= corte }
+  return {
+    antigos: new Set(rows.filter(b => !novo(b)).map(b => b.exercise_id)),
+    novos: new Set(rows.filter(novo).map(b => b.exercise_id))
+  }
+}
+
 function showSessionFromPlan(sessIdx) {
   const saved = localStorage.getItem('csd_sessoes')
   if (!saved) return
@@ -3597,9 +3606,8 @@ function showSessionFromPlan(sessIdx) {
     let kept = specific.filter(id => id && EX[id] && !FORA_DO_PLANO.has(id) && !(blockedFam[famKey(id)] && blockedFam[famKey(id)].has(id)))
     // Bloqueios antigos do admin (antes de 21/dez) saem ANTES do preenchimento,
     // que põe outro no lugar (mantém o treino que o aluno já tinha).
-    if (window._blocks && window._blocks.size) {
-      kept = kept.filter(id => !window._blocks.has(id))
-    }
+    const blq = blocosDoTreino(sessIdx)
+    kept = kept.filter(id => !blq.antigos.has(id))
     let keptNames = new Set(kept.map(id => EX[id].name))
     // Passo E: garante 5–6 no total, se ainda faltar (sem cortar cobertura)
     if (kept.length > MAX) {
@@ -3608,7 +3616,7 @@ function showSessionFromPlan(sessIdx) {
       const pool = getGeralOrdem().flatMap(b => b.ids).filter(id => {
         const ex = EX[id]
         return !kept.includes(id) && ex && !keptNames.has(ex.name) &&
-          !(window._blocks && window._blocks.has(id))
+          !blq.antigos.has(id)
       })
       // Giro por treino E por mês: A/B/C começam em pontos diferentes do pool
       // geral e cada mês começa em outro trecho (evita repetir o mês anterior
@@ -3627,9 +3635,7 @@ function showSessionFromPlan(sessIdx) {
     // Bloqueios novos do admin (a partir de 21/dez) saem DEPOIS do preenchimento:
     // o exercício tirado não é trocado por outro (o treino fica menor) e o giro
     // dos demais não muda. Igual ao completarTreinos do admin.
-    if (window._blocksNovos && window._blocksNovos.size) {
-      finalIds = finalIds.filter(id => !window._blocksNovos.has(id))
-    }
+    finalIds = finalIds.filter(id => !blq.novos.has(id))
 
   // 5. Render as flat list (síncrono — garante que a tela aparece imediatamente)
   const seen = new Set()
