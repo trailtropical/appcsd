@@ -972,14 +972,16 @@ function rebuildPlanForStudent(s) {
       plSaved.slice(0, 3).every(a => Array.isArray(a)) && plSaved.slice(0, 3).some(a => a.length)) {
     baseSessoes = plSaved.slice(0, 3)
   }
-  // Bloqueios do painel (protocol_blocks) saem ANTES do preenchimento, igual ao app
-  // (showSessionFromPlan): o preenchimento põe outro exercício geral no lugar.
+  // Bloqueios do painel (protocol_blocks) saem DEPOIS do preenchimento, igual ao app
+  // (showSessionFromPlan): o exercício tirado não é trocado por outro (o treino fica
+  // menor) e o giro dos outros exercícios não muda.
   const bloqueados = new Set((s.blocks || []).filter(b => b.active).map(b => b.exercise_id))
   return completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados)
 }
 
-// Passo final do app: tira o que não vale, aplica bloqueios e completa cada treino
-// até 5–6 com o bloco geral (giro por treino e por mês). Igual ao showSessionFromPlan.
+// Passo final do app: tira o que não vale, completa cada treino até 5–6 com o bloco
+// geral (giro por treino e por mês) e por último tira os bloqueados, sem repor.
+// Igual ao showSessionFromPlan.
 function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados) {
   const MIN = 5, MAX = 6
   blockedFam = blockedFam || {}
@@ -990,12 +992,11 @@ function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados) 
       const fk = String(id || '').replace(/_assist$/,'')
       return id && EX_NAME[id] && !FORA_DO_PLANO.has(id) && !((blockedFam[fk] || new Set()).has(id))
     })
-    kept = kept.filter(id => !bloqueados.has(id))
     const keptNames = new Set(kept.map(id => EX_NAME[id]))
     if (kept.length > MAX) {
       kept = kept.slice(0, MAX)
     } else if (kept.length < MIN) {
-      const pool = geralFill.filter(id => !kept.includes(id) && !keptNames.has(EX_NAME[id]) && !bloqueados.has(id))
+      const pool = geralFill.filter(id => !kept.includes(id) && !keptNames.has(EX_NAME[id]))
       // Giro por treino E por mês — igual ao app (A/B/C não ficam idênticos e o
       // mês seguinte não repete o preenchimento do anterior).
       const offset = pool.length ? (monthIdx * 3 + sessIdx * 2) % pool.length : 0
@@ -1007,7 +1008,8 @@ function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados) 
         if (!kept.includes(id)) { kept.push(id); keptNames.add(EX_NAME[id]) }
       }
     }
-    return kept.slice(0, MAX)
+    // Bloqueio só tira: não entra outro exercício no lugar.
+    return kept.slice(0, MAX).filter(id => !bloqueados.has(id))
   })
 }
 

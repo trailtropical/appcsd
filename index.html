@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>(()=>{const v='38';if(localStorage.getItem('csd_cache_version')!==v){if('caches'in window)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k))));if('serviceWorker'in navigator)navigator.serviceWorker.getRegistration().then(r=>r?.unregister());localStorage.setItem('csd_cache_version',v);if(!/type=recovery|access_token/.test(location.hash||''))location.href='./index.html'+location.search+(location.search?'&':'?')+'t='+Date.now()}})()</script>
+<script>(()=>{const v='39';if(localStorage.getItem('csd_cache_version')!==v){if('caches'in window)caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k))));if('serviceWorker'in navigator)navigator.serviceWorker.getRegistration().then(r=>r?.unregister());localStorage.setItem('csd_cache_version',v);if(!/type=recovery|access_token/.test(location.hash||''))location.href='./index.html'+location.search+(location.search?'&':'?')+'t='+Date.now()}})()</script>
 <meta name="theme-color" content="#0F0F0E">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
@@ -616,7 +616,7 @@ html,body{background:linear-gradient(180deg,#F8F8F6 0%,#EFEFEA 100%);min-height:
 
     <div class="login-note">O acesso é liberado após a compra do programa. Use o e-mail informado na compra.</div>
     <button class="btn-download" onclick="showInstallModal(true)"><span>📱</span> Baixar App</button>
-    <div class="login-disclaimer">Este aplicativo tem caráter informativo e não substitui a avaliação de um profissional de saúde.</div>
+    <div class="login-disclaimer">Este aplicativo é de treino e tem caráter informativo: não faz diagnóstico nem tratamento e não substitui a avaliação de um profissional de saúde.</div>
   </div>
 </div>
 
@@ -636,7 +636,7 @@ html,body{background:linear-gradient(180deg,#F8F8F6 0%,#EFEFEA 100%);min-height:
     <div class="login-footer"><a href="#" onclick="openReset();return false" style="color:var(--orange);text-decoration:none">Esqueci minha senha</a></div>
     <div class="login-footer" style="margin-top:6px"><a href="#" onclick="openFirstAccess();return false" style="color:var(--hint);text-decoration:none">Ainda não criei minha senha</a></div>
     <button class="btn-download" onclick="showInstallModal(true)"><span>📱</span> Baixar App</button>
-    <div class="login-disclaimer">Este aplicativo tem caráter informativo e não substitui a avaliação de um profissional de saúde.</div>
+    <div class="login-disclaimer">Este aplicativo é de treino e tem caráter informativo: não faz diagnóstico nem tratamento e não substitui a avaliação de um profissional de saúde.</div>
   </div>
 </div>
 
@@ -1380,7 +1380,7 @@ const BONUSES = [
     items:[]},
   {id:'evolucao', icon:'📈', css:'b3', title:'Evolução Segura',
     desc:'Como aumentar volume de corrida sem reincidência de dor.',
-    items:['Regra dos 10% — nunca aumentar volume semanal > 10%','Semana de descompressão a cada 4 semanas (reduz 40% do volume)','Sinal verde: só aumentar se o protocolo A/B/C foi completo por 2 semanas','Sinal amarelo: dor leve durante corrida = volta 1 semana no volume','Sinal vermelho: dor moderada/forte = para 3 dias, volta com protocolo A','Ao completar as 4 semanas de um mês, refaça a avaliação para liberar o próximo mês']}
+    items:['Regra dos 10% — nunca aumentar volume semanal > 10%','Semana de descompressão a cada 4 semanas (reduz 40% do volume)','Sinal verde: só aumentar se o protocolo A/B/C foi completo por 2 semanas','Sinal amarelo: dor leve durante corrida = volta 1 semana no volume','Sinal vermelho: dor moderada/forte = para 3 dias e volta com o Treino A; se a dor continuar, procure um médico ou fisioterapeuta','Ao completar as 4 semanas de um mês, refaça a avaliação para liberar o próximo mês']}
 ]
 
 // ══ ONBOARDING ══
@@ -2599,7 +2599,7 @@ function loadTest(idx) {
       try {
         const d = JSON.parse(od)
         if (d.painToday === 'Sim' && d.painLocation && d.painLocation.length > 0) {
-          ctx.textContent = `Sua principal queixa é ${d.painLocation.length > 1 ? 'dor em ' : 'dor no '}${d.painLocation.join(' e ')}. Agora vamos verificar se essa realmente é a origem do problema.`
+          ctx.textContent = `Sua principal queixa é ${d.painLocation.length > 1 ? 'dor em ' : 'dor no '}${d.painLocation.join(' e ')}. Agora vamos testar como outras regiões do corpo estão trabalhando, porque elas podem sobrecarregar esse local.`
           ctx.style.display = 'block'
         } else { ctx.style.display = 'none' }
       } catch(e) { ctx.style.display = 'none' }
@@ -2841,9 +2841,9 @@ function buildReportHtml() {
   } else if (principal) {
     const c = CONSEQUENCES[criticalSignal]
     const abertura = odData.painToday === 'Sim'
-      ? 'Os testes indicam que sua dor <strong>provavelmente não se origina</strong> no local da queixa. '
+      ? 'Os testes encontraram pontos fracos <strong>em outras regiões</strong> que podem estar sobrecarregando o local onde você sente dor. '
       : 'Os testes encontraram compensações que podem virar dor se não forem trabalhadas. '
-    conclusao = `${abertura}Seu corpo apresenta uma limitação importante de <strong>${principal.label.toLowerCase()}</strong>.${c ? ' ' + c.cause + ' ' + c.effect : ''} Seu plano será priorizado para corrigir primeiro essa compensação.`
+    conclusao = `${abertura}Seu corpo apresenta uma limitação importante de <strong>${principal.label.toLowerCase()}</strong>.${c ? ' ' + c.cause + ' ' + c.effect : ''} Seu plano começa trabalhando essa região.`
   }
 
   const sigHtml = sigs.length > 0 ? `<div class="report-block fade-in fade-in-d2">
@@ -3019,7 +3019,7 @@ function showWhyPlan() {
   const p = criticalSignal ? CONSEQUENCES[criticalSignal] : null
   if (p) {
     const info = SIGNAL_MAP[criticalSignal]
-    conclusao = `Por isso seu tratamento <strong>começa restaurando a ${info ? info.label.toLowerCase() : 'função da região afetada'}</strong> antes de avançar para as próximas etapas.`
+    conclusao = `Por isso seu plano de treino <strong>começa trabalhando a ${info ? info.label.toLowerCase() : 'função da região afetada'}</strong> antes de avançar para as próximas etapas.`
   } else {
     conclusao = 'Seu plano foi ajustado para manutenção e prevenção, sem compensações críticas no momento.'
   }
@@ -3587,11 +3587,6 @@ function showSessionFromPlan(sessIdx) {
   // excedentes por sinal aqui, pois isso reintroduziria o mesmo exercício em 3 treinos.
   // Completamos apenas com exercícios gerais diversificados (não interferem na regra).
     let kept = specific.filter(id => id && EX[id] && !FORA_DO_PLANO.has(id) && !(blockedFam[famKey(id)] && blockedFam[famKey(id)].has(id)))
-    // Fase 2: bloqueios do admin (protocol_blocks) ANTES do preenchimento —
-    // assim o preenchimento compensa e a sessão não encolhe abaixo do mínimo.
-    if (window._blocks && window._blocks.size) {
-      kept = kept.filter(id => !window._blocks.has(id))
-    }
     let keptNames = new Set(kept.map(id => EX[id].name))
     // Passo E: garante 5–6 no total, se ainda faltar (sem cortar cobertura)
     if (kept.length > MAX) {
@@ -3599,8 +3594,7 @@ function showSessionFromPlan(sessIdx) {
     } else if (kept.length < MIN) {
       const pool = getGeralOrdem().flatMap(b => b.ids).filter(id => {
         const ex = EX[id]
-        return !kept.includes(id) && ex && !keptNames.has(ex.name) &&
-          !(window._blocks && window._blocks.has(id))
+        return !kept.includes(id) && ex && !keptNames.has(ex.name)
       })
       // Giro por treino E por mês: A/B/C começam em pontos diferentes do pool
       // geral e cada mês começa em outro trecho (evita repetir o mês anterior
@@ -3616,6 +3610,12 @@ function showSessionFromPlan(sessIdx) {
       }
     }
     let finalIds = kept.slice(0, MAX)
+    // Bloqueios do admin (protocol_blocks) saem DEPOIS do preenchimento: o exercício
+    // tirado pelo painel não é trocado por outro (o treino fica menor) e o giro
+    // dos demais não muda. Igual ao completarTreinos do admin.
+    if (window._blocks && window._blocks.size) {
+      finalIds = finalIds.filter(id => !window._blocks.has(id))
+    }
 
   // 5. Render as flat list (síncrono — garante que a tela aparece imediatamente)
   const seen = new Set()
@@ -4344,7 +4344,7 @@ if (!_hasEmail && !_isRecovery) {
         <div class="settings-item-label" style="color:var(--torn)">Sair da conta</div>
       </div>
     </div>
-    <div style="font-size:10.5px;color:var(--hint);text-align:center;line-height:1.5;padding:14px 4px 4px">Este aplicativo tem caráter informativo e não substitui a avaliação de um profissional de saúde.</div>
+    <div style="font-size:10.5px;color:var(--hint);text-align:center;line-height:1.5;padding:14px 4px 4px">Este aplicativo é de treino e tem caráter informativo: não faz diagnóstico nem tratamento e não substitui a avaliação de um profissional de saúde.</div>
   </div>
 </div>
 </body>
