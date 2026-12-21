@@ -972,31 +972,44 @@ function rebuildPlanForStudent(s) {
       plSaved.slice(0, 3).every(a => Array.isArray(a)) && plSaved.slice(0, 3).some(a => a.length)) {
     baseSessoes = plSaved.slice(0, 3)
   }
-  // Bloqueios do painel (protocol_blocks) saem DEPOIS do preenchimento, igual ao app
-  // (showSessionFromPlan): o exercício tirado não é trocado por outro (o treino fica
-  // menor) e o giro dos outros exercícios não muda.
-  const bloqueados = new Set((s.blocks || []).filter(b => b.active).map(b => b.exercise_id))
-  return completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados)
+  // Bloqueios do painel (protocol_blocks), igual ao app (showSessionFromPlan):
+  // - antigos (antes de BLOQUEIO_SEM_REPOR): saem ANTES do preenchimento, que põe
+  //   outro exercício geral no lugar (mantém o treino que o aluno já tinha);
+  // - novos: saem DEPOIS, sem repor (o treino fica menor).
+  const ativos = (s.blocks || []).filter(b => b.active)
+  const bloqueados = new Set(ativos.filter(b => !bloqueioSemRepor(b)).map(b => b.exercise_id))
+  const bloqueadosNovos = new Set(ativos.filter(bloqueioSemRepor).map(b => b.exercise_id))
+  return completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados, bloqueadosNovos)
 }
 
-// Passo final do app: tira o que não vale, completa cada treino até 5–6 com o bloco
-// geral (giro por treino e por mês) e por último tira os bloqueados, sem repor.
-// Igual ao showSessionFromPlan.
-function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados) {
+// Bloqueios feitos a partir de 21/dez/2026 15:47 (BRT) não são repostos por outro
+// exercício. Os anteriores continuam como eram. Mesma data no index.html.
+const BLOQUEIO_SEM_REPOR = Date.parse('2026-12-21T18:47:00Z')
+function bloqueioSemRepor(b) {
+  const t = Date.parse(b && b.created_at)
+  return !isNaN(t) && t >= BLOQUEIO_SEM_REPOR
+}
+
+// Passo final do app: tira o que não vale e os bloqueios antigos, completa cada
+// treino até 5–6 com o bloco geral (giro por treino e por mês) e por último tira
+// os bloqueios novos, sem repor. Igual ao showSessionFromPlan.
+function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados, bloqueadosNovos) {
   const MIN = 5, MAX = 6
   blockedFam = blockedFam || {}
   bloqueados = bloqueados || new Set()
+  bloqueadosNovos = bloqueadosNovos || new Set()
   const geralFill = geralOrdemIds(nivel).filter(id => EX_NAME[id])
   return baseSessoes.map((specific, sessIdx) => {
     let kept = (specific || []).filter(id => {
       const fk = String(id || '').replace(/_assist$/,'')
       return id && EX_NAME[id] && !FORA_DO_PLANO.has(id) && !((blockedFam[fk] || new Set()).has(id))
     })
+    kept = kept.filter(id => !bloqueados.has(id))
     const keptNames = new Set(kept.map(id => EX_NAME[id]))
     if (kept.length > MAX) {
       kept = kept.slice(0, MAX)
     } else if (kept.length < MIN) {
-      const pool = geralFill.filter(id => !kept.includes(id) && !keptNames.has(EX_NAME[id]))
+      const pool = geralFill.filter(id => !kept.includes(id) && !keptNames.has(EX_NAME[id]) && !bloqueados.has(id))
       // Giro por treino E por mês — igual ao app (A/B/C não ficam idênticos e o
       // mês seguinte não repete o preenchimento do anterior).
       const offset = pool.length ? (monthIdx * 3 + sessIdx * 2) % pool.length : 0
@@ -1008,8 +1021,8 @@ function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, bloqueados) 
         if (!kept.includes(id)) { kept.push(id); keptNames.add(EX_NAME[id]) }
       }
     }
-    // Bloqueio só tira: não entra outro exercício no lugar.
-    return kept.slice(0, MAX).filter(id => !bloqueados.has(id))
+    // Bloqueio novo só tira: não entra outro exercício no lugar.
+    return kept.slice(0, MAX).filter(id => !bloqueadosNovos.has(id))
   })
 }
 
@@ -1485,7 +1498,9 @@ async function toggleBlock(userId, exId) {
   if (!s) return
   const existing = (s.blocks||[]).find(b => b.exercise_id === exId)
   if (existing) {
-    await sb.from('protocol_blocks').update({ active: !existing.active }).eq('id', existing.id)
+    // Reativar conta como bloqueio novo (sem repor): created_at passa a ser agora.
+    const upd = existing.active ? { active: false } : { active: true, created_at: new Date().toISOString() }
+    await sb.from('protocol_blocks').update(upd).eq('id', existing.id)
   } else {
     const { error } = await sb.from('protocol_blocks').insert({ user_id: userId, exercise_id: exId, added_by: currentUser?.id })
     if (error) { alert('Erro ao bloquear: '+error.message); return }
