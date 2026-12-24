@@ -1312,7 +1312,8 @@ function renderExercicios(s, body) {
   const plan = (planRaw && planRaw.length && planRaw.some(t => Array.isArray(t) && t.length)) ? planRaw : null
   if (!plan) { body.innerHTML = '<div class="empty">Nenhum plano de exercícios registrado.</div>'; return }
   const extraIds = new Set((s.extras||[]).filter(e=>e.active).map(e=>e.exercise_id))
-  const blocked = (s.blocks||[]).filter(b => b.active)
+  // Teste do check-up bloqueado para todos (migration 015) não é escolha do admin: não listar.
+  const blocked = (s.blocks||[]).filter(b => b.active && !FORA_DO_PLANO.has(b.exercise_id))
   const uid = s.id
   // extras de um treino específico (session_idx). Migração antiga: session_idx null → 0.
   const extrasOfT = t => (s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t && !(plan[t]||[]).includes(e.exercise_id))
