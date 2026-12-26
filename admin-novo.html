@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSD Admin 2.0 — Painel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+/* Visual "A · Serra" (o mesmo da 2.0): azul-noite, cartões sólidos, laranja só no que importa */
+:root{--bg:#0B1724;--card:#13283C;--card2:#18324A;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);--txt:#fff;--soft:rgba(255,255,255,.82);--dim:rgba(255,255,255,.64);--or:#FF6A1A;--or2:#FFB067;--verde:#4ADE80;--amar:#FACC15;--verm:#F87171;--f-tit:"Sora",system-ui,sans-serif;--f-txt:"Inter",system-ui,sans-serif;--r:14px}
+body{font-family:var(--f-txt);background:var(--bg);color:var(--txt);min-height:100vh;font-size:14px;line-height:1.45}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
+.tit{font-family:var(--f-tit)}
+
+/* LOGIN */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.login-box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:36px 28px}
+.login-title{font-family:var(--f-tit);font-size:22px;font-weight:800;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--dim);margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--dim);margin-bottom:6px}
+.field input{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;color:var(--txt);font-size:15px;font-family:inherit;outline:none}
+.field input:focus{border-color:var(--or)}
+.btn{display:block;width:100%;padding:13px;background:var(--or);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-s{display:inline-block;width:auto;padding:8px 14px;font-size:12px}
+.btn-ghost{background:none;border:1px solid var(--line2);color:var(--soft)}
+.error{color:var(--verm);font-size:13px;margin-top:8px;display:none}
+
+/* TOPO */
+.dash{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+.dash-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.dash-title{font-family:var(--f-tit);font-size:21px;font-weight:800}
+.dash-title span{color:var(--or)}
+.dash-sub{font-size:12px;color:var(--dim);margin-top:2px}
+.dash-btn{font-size:13px;color:var(--soft);background:none;border:1px solid var(--line2);padding:9px 14px;border-radius:10px;cursor:pointer;min-height:40px}
+.dash-btn:hover{border-color:var(--or);color:#fff}
+
+/* NÚMEROS DO TOPO (clicáveis: filtram a lista) */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;cursor:pointer;transition:border-color .15s}
+.stat:hover{border-color:var(--line2)}
+.stat.on{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.stat-val{font-family:var(--f-tit);font-size:26px;font-weight:800;line-height:1.1}
+.stat-label{font-size:12px;color:var(--dim);margin-top:4px}
+.stat.warn .stat-val{color:var(--amar)}
+.stat.bad .stat-val{color:var(--verm)}
+.stat.good .stat-val{color:var(--verde)}
+
+/* FILTROS */
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filters input,.filters select{padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-size:13px;font-family:inherit;outline:none;min-height:40px}
+.filters input:focus,.filters select:focus{border-color:var(--or)}
+.filters input{flex:1;min-width:200px}
+.filters select{cursor:pointer}
+.filter-count{font-size:12px;color:var(--dim);margin-left:auto}
+
+/* LISTA DE ALUNOS */
+.list-head,.st-row{display:grid;grid-template-columns:minmax(0,2.4fr) 1.1fr 1fr 1fr .7fr 20px;gap:12px;align-items:center}
+.list-head{padding:0 16px 8px;font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.student-list{display:flex;flex-direction:column;gap:6px}
+.st-row{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;transition:border-color .15s}
+.st-row:hover{border-color:rgba(255,106,26,.45)}
+.st-who{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--card2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--soft);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.st-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-email{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-cell{font-size:13px;color:var(--soft);min-width:0}
+.st-cell small{display:block;font-size:11px;color:var(--dim)}
+.st-lab{display:none}
+.pips{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}
+.pips i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.14)}
+.pips i.on{background:var(--verde)}
+.last.ok{color:var(--verde)}
+.last.mid{color:var(--amar)}
+.last.bad{color:var(--verm)}
+.last.none{color:var(--dim)}
+.idx{font-family:var(--f-tit);font-weight:700;font-size:15px}
+.chev{color:var(--dim);font-size:18px;text-align:right}
+.empty{text-align:center;padding:36px 20px;color:var(--dim);font-size:14px}
+
+/* PERFIL (janela) */
+.modal-overlay{position:fixed;inset:0;background:rgba(5,12,20,.82);z-index:100;display:none;overflow-y:auto;padding:24px 14px}
+.modal-overlay.open{display:block}
+.modal{width:100%;max-width:1080px;background:var(--bg);border:1px solid var(--line2);border-radius:18px;margin:0 auto;overflow:hidden}
+.modal-header{display:flex;gap:16px;padding:20px 60px 18px 24px;position:relative;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line)}
+.modal-header .avatar{width:52px;height:52px;font-size:17px}
+.mh-info{flex:1;min-width:240px}
+.mh-name{font-family:var(--f-tit);font-size:20px;font-weight:800}
+.mh-contact{font-size:13px;color:var(--dim);margin-top:2px;word-break:break-all}
+.mh-contact a{color:var(--or2);text-decoration:none}
+.mh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--soft);white-space:nowrap}
+.chip.ok{background:rgba(74,222,128,.14);color:var(--verde)}
+.chip.mid{background:rgba(250,204,21,.13);color:var(--amar)}
+.chip.bad{background:rgba(248,113,113,.14);color:var(--verm)}
+.chip.or{background:rgba(255,106,26,.16);color:var(--or2)}
+.mh-focus{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mh-focus-t{font-size:12px;color:var(--dim);margin-right:2px}
+.modal-close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:10px;background:none;border:1px solid var(--line);color:var(--soft);font-size:22px;cursor:pointer;line-height:1}
+.modal-close:hover{color:#fff;border-color:var(--line2)}
+
+/* ABAS */
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex-shrink:0;padding:10px 14px 12px;font-size:14px;font-weight:600;color:var(--dim);cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:#fff}
+.tab.active{color:#fff;border-bottom-color:var(--or)}
+.tab-body{padding:22px 24px 28px;min-height:240px}
+.sec{margin-bottom:22px}
+.sec:last-child{margin-bottom:0}
+.sec-t{font-family:var(--f-tit);font-size:15px;font-weight:700;margin-bottom:4px}
+.sec-s{font-size:13px;color:var(--dim);margin-bottom:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+
+/* NÚMEROS DENTRO DO PERFIL */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi-v{font-family:var(--f-tit);font-size:24px;font-weight:800;line-height:1.1}
+.kpi-v small{font-size:13px;font-weight:600;color:var(--dim);font-family:var(--f-txt)}
+.kpi-l{font-size:12px;color:var(--dim);margin-top:4px}
+
+/* FREQUÊNCIA — barras por semana */
+.wk-bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:end;height:150px;position:relative;padding-top:8px}
+.wk-goal{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.28);pointer-events:none}
+.wk-goal span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--dim)}
+.wk-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.wk-num{font-size:12px;font-weight:700}
+.wk-bar{width:100%;max-width:44px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.12);min-height:3px}
+.wk-bar.g{background:var(--verde)}
+.wk-bar.a{background:var(--amar)}
+.wk-lab{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:6px}
+.wk-lab span{font-size:11px;color:var(--dim);text-align:center;white-space:nowrap}
+.wk-lab span.now{color:#fff;font-weight:600}
+
+/* FREQUÊNCIA — calendário real (dia a dia) */
+.cal{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));gap:4px}
+.cal-h{font-size:11px;font-weight:600;color:var(--dim);text-align:center;padding-bottom:2px}
+.cal-wk{font-size:11px;color:var(--dim);display:flex;align-items:center}
+.cal-d{min-height:46px;border-radius:8px;background:rgba(255,255,255,.04);padding:4px 5px;display:flex;flex-direction:column;gap:3px}
+.cal-d .n{font-size:11px;color:var(--dim);line-height:1}
+.cal-d .n b{color:var(--or2);font-weight:700}
+.cal-d.fut{opacity:.35}
+.cal-d.today{box-shadow:inset 0 0 0 2px var(--or)}
+.cal-d.has{background:rgba(74,222,128,.08)}
+.cal-tags{display:flex;gap:3px;flex-wrap:wrap}
+.tg{font-size:11px;font-weight:800;border-radius:5px;padding:1px 5px;line-height:1.3}
+.tg.full{background:var(--verde);color:#0B1724}
+.tg.part{background:rgba(250,204,21,.2);color:var(--amar);box-shadow:inset 0 0 0 1px rgba(250,204,21,.5)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim);margin-top:12px;align-items:center}
+.legend .tg{margin-right:4px}
+
+/* AVALIAÇÕES */
+.av-latest{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
+.av-index{text-align:center;display:flex;flex-direction:column;justify-content:center}
+.av-index .big{font-family:var(--f-tit);font-size:56px;font-weight:800;line-height:1}
+.av-index .lab{font-size:12px;color:var(--dim);margin-top:6px}
+.delta{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.delta.up{background:rgba(74,222,128,.14);color:var(--verde)}
+.delta.down{background:rgba(248,113,113,.14);color:var(--verm)}
+.delta.eq{background:var(--card2);color:var(--dim)}
+.cat{margin-bottom:10px}
+.cat:last-child{margin-bottom:0}
+.cat-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.cat-top b{font-weight:700}
+.cat-bar{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.cat-bar i{display:block;height:100%;border-radius:4px}
+.sig-list{display:flex;flex-wrap:wrap;gap:6px}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.test{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.test.bad{border-color:rgba(250,204,21,.35)}
+.test-n{font-size:13px;font-weight:700;margin-bottom:4px}
+.test-o{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:baseline}
+.test-o::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--amar);flex-shrink:0;transform:translateY(-1px)}
+.test-o.ok{color:var(--verde)}
+.test-o.ok::before{background:var(--verde)}
+.test-o.none{color:var(--dim)}
+.test-o.none::before{background:var(--dim)}
+.pain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px}
+.pain div{font-size:13px}
+.pain span{display:block;font-size:12px;color:var(--dim)}
+.av-chart-wrap{position:relative;height:260px}
+.av-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.av-legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+.av-legend i{width:12px;height:4px;border-radius:2px;display:inline-block}
+details.av-old{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.av-old summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px;font-size:14px}
+details.av-old summary::-webkit-details-marker{display:none}
+details.av-old summary::after{content:'▾';margin-left:8px;color:var(--dim);transition:transform .15s}
+details.av-old[open] summary::after{transform:rotate(180deg)}
+details.av-old summary .sp{flex:1}
+details.av-old .inner{padding:4px 16px 16px;border-top:1px solid var(--line)}
+
+/* EXERCÍCIOS — plano A/B/C (motor igual ao app) */
+.plan-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;min-width:0}
+.plan-card h5{font-family:var(--f-tit);font-size:15px;font-weight:700;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.plan-card h5 small{font-family:var(--f-txt);font-size:12px;font-weight:500;color:var(--dim)}
+.plan-ex{display:flex;align-items:flex-start;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);min-width:0}
+.plan-ex:last-of-type{border-bottom:none}
+.plan-ex .txt{flex:1;min-width:0}
+.plan-ex-name{font-size:14px;font-weight:600}
+.plan-ex-reason{font-size:12px;color:var(--dim);margin-top:1px}
+.plan-ex-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;margin-top:3px}
+.plan-ex-tag.man{background:rgba(255,106,26,.16);color:var(--or2)}
+.plan-ex-tag.blk{background:rgba(248,113,113,.15);color:var(--verm)}
+.plan-ex.blocked .plan-ex-name{text-decoration:line-through;text-decoration-color:rgba(248,113,113,.7);color:var(--dim)}
+.plan-ex-rm{flex-shrink:0;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--dim);font-size:16px;cursor:pointer;opacity:.75}
+.plan-ex-rm:hover{opacity:1;color:var(--verm);border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.1)}
+.plan-ex.blocked .plan-ex-rm:hover{color:var(--verde);border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.1)}
+.plan-ex-add{margin-top:10px;width:100%;cursor:pointer;background:none;border:1px dashed var(--line2);border-radius:10px;padding:10px;font-size:13px;color:var(--soft);min-height:40px}
+.plan-ex-add:hover{color:#fff;border-color:var(--or)}
+.plan-empty{font-size:13px;color:var(--dim);padding:8px 0}
+.plan-ex-picker{margin-top:10px;border:1px solid var(--line2);border-radius:10px;padding:8px;background:var(--bg)}
+.plan-ex-picker input{width:100%;padding:9px 10px;border:1px solid var(--line2);border-radius:8px;font-size:14px;font-family:inherit;background:var(--card);color:var(--txt);outline:none}
+.plan-ex-picker input:focus{border-color:var(--or)}
+.picker-hint{font-size:12px;color:var(--dim);margin:6px 2px}
+.picker-list{max-height:280px;overflow-y:auto}
+.pickvid{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-size:12px;cursor:pointer;flex-shrink:0}
+.pickvid:hover{border-color:var(--or);color:var(--or)}
+.picker-ja{font-size:11px;color:var(--dim);font-style:italic;white-space:nowrap}
+.ex-vid-link{background:none;border:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ex-vid-link span{font-size:.75em;color:var(--or);margin-left:2px}
+.ex-vid-link:hover{color:var(--or)}
+.vid-overlay{position:fixed;inset:0;background:rgba(5,12,20,.88);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.vid-box{width:100%;max-width:760px;background:var(--card);border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.vid-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;font-weight:600}
+.picker-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 2px 2px}
+.picker-chip{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+.picker-chip:hover{border-color:var(--or);color:var(--or)}
+.picker-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:8px 6px 2px}
+.picker-ach{font-size:11.5px;color:var(--dim);margin-top:2px;line-height:1.35}
+.picker-item{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;font-size:13px}
+.picker-item:hover{background:var(--card2)}
+.picker-item .name{flex:1;min-width:0}
+.picker-item .pickit{width:30px;height:30px;border-radius:8px;border:none;background:var(--or);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0}
+.picker-actions{display:flex;justify-content:flex-end;margin-top:6px}
+
+.mes-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.mes-btn{padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--soft);font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.mes-btn:hover{color:#fff;border-color:var(--or)}
+.mes-btn.on{background:var(--or);border-color:var(--or);color:#fff}
+.plan-ex.blocked .btn{flex-shrink:0}
+
+.test-sig{font-size:12px;color:var(--or2);margin-top:6px}
+.ok-line{font-size:13px;color:var(--verde);margin-top:10px}
+.ok-line b{font-weight:600}
+
+/* DADOS DA 2.0 */
+.avisos{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.aviso{font-size:13px;font-weight:600;padding:9px 12px;border-radius:10px;background:rgba(248,113,113,.12);color:#FCA5A5}
+.dose{font-size:12px;color:var(--soft);margin-top:1px}
+.plan-ex-tag.troca{background:rgba(250,204,21,.13);color:var(--amar);white-space:normal}
+.wk-bar.r{background:var(--verm)}
+@media(min-width:901px){.stats.seis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.st-cell small.at{color:#FCA5A5;font-weight:600}
+
+/* HISTÓRICO */
+.timeline{position:relative}
+.tl-item{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.tl-item::before{content:'';position:absolute;left:5px;top:16px;bottom:0;width:2px;background:var(--line)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:12px;height:12px;border-radius:50%;margin-top:4px;flex-shrink:0;background:var(--dim)}
+.tl-dot.treino{background:var(--verde)}
+.tl-dot.parc{background:var(--amar)}
+.tl-dot.av{background:var(--or)}
+.tl-dot.note{background:#7DD3FC}
+.tl-body{flex:1;min-width:0}
+.tl-title{font-size:14px;font-weight:600}
+.tl-meta{font-size:12px;color:var(--dim)}
+.tl-detail{font-size:13px;color:var(--soft);margin-top:3px}
+
+/* CELULAR / TABLET */
+@media(max-width:900px){
+  .plan-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .av-latest{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .list-head{display:none}
+  .st-row{grid-template-columns:1fr 1fr;gap:8px 12px}
+  .st-who{grid-column:1/-1}
+  .st-lab{display:block;font-size:11px;color:var(--dim)}
+  .chev{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tests,.pain{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .dash{padding:16px 12px 48px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal-overlay{padding:0}
+  .modal{border-radius:0;border:none;min-height:100vh}
+  .modal-header{padding:16px 60px 14px 16px}
+  .tab-body{padding:16px 14px 24px}
+  .tab{padding:10px 10px 12px;font-size:13px}
+  .cal{grid-template-columns:40px repeat(7,minmax(0,1fr));gap:3px}
+  .cal-d{min-height:40px;padding:3px}
+  .tg{font-size:10px;padding:0 3px}
+  .filter-count{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-screen">
+  <div class="login-box">
+    <div class="login-title">Corredor Sem Dor</div>
+    <div class="login-sub">Painel de acompanhamento dos alunos</div>
+    <div class="field"><label for="adm-email">E-mail</label><input type="email" id="adm-email" placeholder="seu@email.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <div class="field"><label for="adm-pass">Senha</label><input type="password" id="adm-pass" placeholder="Sua senha" autocomplete="current-password"></div>
+    <div class="error" id="adm-error" role="alert"></div>
+    <button class="btn" id="adm-btn" onclick="adminLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div class="dash" id="dash-screen" style="display:none">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">Corredor Sem Dor <span>·</span> Alunos</div>
+      <div class="dash-sub" id="dash-sub"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="dash-btn" onclick="refreshData()">⟳ Atualizar</button>
+      <button class="dash-btn" onclick="adminLogout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats-grid"></div>
+
+  <div class="filters">
+    <input type="search" id="f-name" placeholder="Buscar por nome ou e-mail" oninput="applyFilters()" aria-label="Buscar aluno">
+    <select id="f-sit" onchange="applyFilters()" aria-label="Situação">
+      <option value="">Situação: todos</option>
+      <option value="ativos">Treinaram nos últimos 7 dias</option>
+      <option value="pararam">Pararam (7+ dias sem treinar)</option>
+      <option value="pararam14">Pararam (14+ dias sem treinar)</option>
+      <option value="nunca">Nunca treinaram</option>
+      <option value="novos">Entraram nos últimos 7 dias</option>
+      <option value="atencao" id="op-at" hidden disabled>Precisam de atenção</option>
+    </select>
+    <select id="f-mes" onchange="applyFilters()" aria-label="Mês do plano">
+      <option value="">Mês do plano: todos</option>
+      <option value="0">Mês 1</option>
+      <option value="1">Mês 2</option>
+      <option value="2">Mês 3</option>
+      <option value="3" id="op-prog" hidden disabled>Depois do Mês 3</option>
+    </select>
+    <select id="f-dor" onchange="applyFilters()" aria-label="Dor relatada">
+      <option value="">Dor: todas</option>
+      <option value="0-3">Leve (0–3)</option>
+      <option value="4-6">Moderada (4–6)</option>
+      <option value="7-10">Forte (7–10)</option>
+    </select>
+    <select id="f-ord" onchange="applyFilters()" aria-label="Ordenar">
+      <option value="recente">Ordenar: treinou por último</option>
+      <option value="parado">Ordenar: mais tempo sem treinar</option>
+      <option value="novo">Ordenar: entrou por último</option>
+      <option value="nome">Ordenar: nome (A–Z)</option>
+    </select>
+    <span class="filter-count" id="filter-count"></span>
+  </div>
+
+  <div class="list-head"><span>Aluno</span><span>Plano</span><span>Últimos 7 dias</span><span>Último treino</span><span>Índice</span><span></span></div>
+  <div class="student-list" id="student-list"></div>
+</div>
+
+<!-- PERFIL DO ALUNO -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modal-wrap" role="dialog" aria-modal="true" aria-labelledby="mh-name">
+    <div class="modal-header" id="modal-header"></div>
+    <div class="tabs" id="modal-tabs" role="tablist"></div>
+    <div class="tab-body" id="modal-body"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="regras.js?v=1"></script>
+<script>
+const SB_URL = 'https://zjsadtpxdexlflfykqzy.supabase.co'
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpqc2FkdHB4ZGV4bGZsZnlrcXp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5NDM5NzYsImV4cCI6MjA5OTUxOTk3Nn0.IlssVUm27JoHsK1oPhO6e5yWL_nkPWgfI_4zBfeziic'
+let sb, currentUser, allStudents = [], filteredStudents = [], currentStudentId = null
+let activeTab = 'exercicios'
+
+function $(id) { return document.getElementById(id) }
+
+try { sb = window.supabase.createClient(SB_URL, SB_ANON) } catch(e) { console.error('Supabase init error:', e) }
+
+// ── AUTH ──
+async function adminLogin() {
+  const email = $('adm-email').value.trim()
+  const pass = $('adm-pass').value
+  const errEl = $('adm-error')
+  const btn = $('adm-btn')
+  if (!email || !pass) { errEl.style.display='block'; errEl.textContent='Preencha todos os campos'; return }
+  btn.textContent='Entrando...'; btn.disabled=true; errEl.style.display='none'
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass })
+  btn.textContent='Entrar'; btn.disabled=false
+  if (error) {
+    errEl.style.display='block'; errEl.textContent='Email ou senha inválidos'
+    return
+  }
+  currentUser = data.user
+  $('login-screen').style.display='none'; $('dash-screen').style.display='block'
+  loadDashboard()
+}
+$('adm-pass')?.addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin() })
+async function checkSession() {
+  const { data: { session } } = await sb.auth.getSession()
+  if (session?.user) {
+    currentUser = session.user
+    $('login-screen').style.display='none'; $('dash-screen').style.display='block'
+    loadDashboard()
+  }
+}
+function adminLogout() { sb.auth.signOut(); currentUser=null; $('dash-screen').style.display='none'; $('login-screen').style.display='flex' }
+
+// ── HELPERS ──
+function fmt(d) { return d ? new Date(d).toLocaleDateString('pt-BR') : '—' }
+function fmtShort(d) { return d ? new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : '—' }
+function daysSince(d) { return d ? Math.floor((Date.now()-new Date(d))/86400000) : 999 }
+function initials(n,e) { if(n) return esc(n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()); return esc((e||'?')[0].toUpperCase()) }
+// Escapa texto escrito pelo aluno antes de ir para innerHTML (evita XSS no painel)
+function esc(v) { return String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'})[c]) }
+// Só aceita foto https:// (bloqueia javascript:, data: etc.)
+function safeUrl(u) { return /^https:\/\//i.test(String(u||'')) ? esc(u) : '' }
+function clamp(v,mn,mx) { return Math.max(mn,Math.min(mx,v)) }
+
+// O Supabase devolve no máximo 1.000 linhas por pedido e descarta o resto sem avisar.
+// Por isso cada tabela é lida em páginas de 1.000 (ordenadas por id) até trazer tudo.
+async function fetchAll(table, chaves = ['id'], colunas = '*') {
+  const PAGE = 1000
+  const head = await sb.from(table).select(chaves[0], { count: 'exact', head: true })
+  if (head.error) throw new Error(table + ': ' + head.error.message)
+  const total = head.count || 0
+  const pages = []
+  const pagina = (de, ate) => chaves.reduce((q, c) => q.order(c, { ascending: true }), sb.from(table).select(colunas)).range(de, ate)
+  for (let from = 0; from < total; from += PAGE) {
+    pages.push(pagina(from, from + PAGE - 1))
+  }
+  const res = await Promise.all(pages)
+  const data = []
+  res.forEach(r => { if (r.error) throw new Error(table + ': ' + r.error.message); data.push(...(r.data || [])) })
+  // Linhas criadas entre a contagem e a leitura: busca o que passou do total
+  if (total && data.length >= total) {
+    const extra = await pagina(total, total + PAGE - 1)
+    if (!extra.error && extra.data) data.push(...extra.data)
+  }
+  const seen = new Set()
+  const ch = r => chaves.map(c => r[c]).join('|')
+  return { data: data.filter(r => (seen.has(ch(r)) ? false : seen.add(ch(r)))) }
+}
+
+// ══ DADOS DA 2.0 ══
+// Tudo aqui só aparece para quem já tem dados nas tabelas novas. Aluno sem esses dados = painel de sempre.
+// As contas (semana, quem parou, dor subindo) vêm do regras.js, o mesmo arquivo do app.
+const R2 = window.CSD_REGRAS ? window.CSD_REGRAS({ EX:{}, SIGNAL_MAP:{}, GEMEOS:{} }) : null
+const NOME_CICLO = { mes1:'Mês 1', mes2:'Mês 2', mes3:'Mês 3', manut:'Manutenção', evoluir:'Continuar evoluindo', foco:'Foco' }
+const MES_CICLO = { mes1:0, mes2:1, mes3:2 }
+const FAIXA_CLS = { verde:'ok', amarela:'mid', vermelha:'bad' }
+const ALERTA_TXT = { noite:'Dor em repouso ou à noite', inchaco:'Inchaço, vermelhidão ou calor no local', formiga:'Formigamento, dormência ou perda de força' }
+const DIAS_TXT = ['seg','ter','qua','qui','sex','sáb','dom']
+const lst = v => Array.isArray(v) ? v : []
+const corta = (v, n = 160) => String(v ?? '').slice(0, n)
+const tem2 = () => allStudents.some(s => s.v2)
+const metaDe = s => s.v2?.atual?.por_semana || 3
+const nomeCiclo = c => (NOME_CICLO[c.tipo] || 'Programa') + (c.tipo === 'foco' && CATEGORY_INFO[c.area] ? ' em ' + CATEGORY_INFO[c.area].label.toLowerCase() : '')
+const abasDe = s => s?.v2 ? [...TABS.slice(0, 2), ['dor','Dor e trocas'], ...TABS.slice(2)] : TABS
+
+async function carregar2() {
+  if (!R2) return { erro:'regras.js' }
+  try {
+    const [app, cons, rasc, ciclos, feitos, dor, trocas] = await Promise.all([
+      fetchAll('aluno_app', ['user_id']), fetchAll('consentimentos'), fetchAll('avaliacao_rascunho', ['user_id'], 'user_id,tipo,atualizado_em'), fetchAll('ciclos'),
+      fetchAll('treinos_feitos', ['user_id','ciclo_id','ordem']), fetchAll('dor_semanal', ['user_id','semana']), fetchAll('trocas_exercicio', ['user_id','ciclo_id','original'])])
+    const by = r => { const m = new Map(); r.data.forEach(x => { if (!m.has(x.user_id)) m.set(x.user_id, []); m.get(x.user_id).push(x) }); return m }
+    return { app:by(app), cons:by(cons), rasc:by(rasc), ciclos:by(ciclos), feitos:by(feitos), dor:by(dor), trocas:by(trocas) }
+  } catch (e) { console.error('2.0:', e); return { erro:e.message } }   // o painel de sempre continua funcionando
+}
+
+// Junta tudo de um aluno. null = ainda não usou a 2.0.
+function montar2(uid, d, checkups) {
+  if (d.erro) return null
+  const g = k => d[k].get(uid) || []
+  const ciclos = g('ciclos').slice().sort((a, b) => a.numero - b.numero), cons = g('cons').slice().sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em))
+  if (!ciclos.length && !cons.length && !g('rasc').length) return null
+  const v = { ciclos, app:g('app')[0] || null, cons:cons[0] || null, rasc:g('rasc')[0] || null, feitos:g('feitos').filter(f => !f.desfeito), trocas:g('trocas').filter(t => !t.desfeito), avisos:[] }
+  const entrou = cons.filter(c => c.aceito).pop()
+  v.desde = entrou ? dayKey(entrou.criado_em) : null
+  v.atual = ciclos.find(c => !c.fim) || ciclos[ciclos.length - 1] || null
+  v.dorSem = semanasDor2(g('dor'))
+  const resp = v.dorSem.filter(x => x.valor != null)
+  v.dorAtual = resp.length ? resp[resp.length - 1].valor : null
+  const dias = lst(v.app?.dias_treino).filter(i => DIAS_TXT[i]).sort((a, b) => a - b)
+  v.diasTxt = dias.map(i => DIAS_TXT[i]).join(', ')
+  const hoje = dayKey(new Date())
+  if (v.atual) {
+    const c = v.atual
+    v.mes = MES_CICLO[c.tipo] ?? 3
+    v.sit = R2.situacao({ inicio:c.inicio, hoje, feitos:v.feitos.filter(f => f.ciclo_id === c.id), freq:c.por_semana, mes:v.mes, ultimo:v.feitos.map(f => f.dia).sort().pop() })
+  }
+  // O que pede a sua atenção, do mais importante para o menos
+  const av = (curto, txt) => v.avisos.push({ curto, txt })
+  const ck = checkups[0], al = lst(ck?.resultado?.alertas)
+  if (al.length) av('Sinal de alerta', `Marcou sinal de alerta na avaliação de ${fmt(ck.created_at)}: ${al.map(a => ALERTA_TXT[a] || corta(a)).join('; ')}`)
+  const segundaPassada = R2.mais(R2.segunda(hoje), -7), ult = resp[resp.length - 1]
+  if (ult && ult.semana >= segundaPassada) {
+    const vals = v.dorSem.slice(0, v.dorSem.indexOf(ult) + 1).map(x => x.valor), x = R2.dor(vals)
+    if (x.subindo3) av('Dor subindo', `Dor subindo há 3 semanas seguidas (${vals.slice(-4).join(' → ')})`)
+    else if (x.subiu2) av('Dor subiu', `A dor subiu de ${vals[vals.length - 2]} para ${ult.valor} na última semana`)
+  }
+  if (v.sit && ['recomecar_mes','voltar_do_inicio'].includes(v.sit.tela)) av('Parou de treinar', `Sem treinar há ${v.sit.parado} dias`)
+  const td = v.atual ? v.trocas.filter(t => t.ciclo_id === v.atual.id && t.motivo === 'dor') : []
+  if (td.length >= 2) av('Trocas por dor', `Trocou ${td.length} exercícios por dor nesta fase`)
+  return v
+}
+// Da primeira à última semana respondida, com as semanas puladas no meio vazias
+function semanasDor2(linhas) {
+  const m = new Map(linhas.map(l => [l.semana, l.valor])), ks = [...m.keys()].sort(), out = []
+  if (ks.length) for (let s = ks[0]; s <= ks[ks.length - 1]; s = R2.mais(s, 7)) out.push({ semana:s, valor:m.get(s) ?? null })
+  return out
+}
+// Treinos da 2.0 no mesmo formato dos antigos. Os trazidos da versão antiga na passagem (antes da autorização)
+// já estão nos exercícios marcados, por isso não contam de novo.
+function juntarTreinos2(antigos, v) {
+  if (!v) return antigos
+  const ja = new Set(antigos.filter(t => t.full).map(t => t.day + t.s))
+  const novos = v.feitos.filter(f => !(v.desde && f.dia < v.desde)).map(f => {
+    const s = 'abc'[(f.ordem - 1) % 3], ex = new Set(lst(f.exercicios).map(e => String(e?.id || e))), mesmo = dayKey(f.atualizado_em) === f.dia
+    return { day:f.dia, s, ex, last:mesmo ? f.atualizado_em : f.dia + 'T12:00:00', n:ex.size, full:true, v2:true, marcado:f.origem === 'marcado' }
+  }).filter(t => !ja.has(t.day + t.s))
+  if (!novos.length) return antigos
+  const tem = new Set(novos.map(t => t.day + t.s))
+  return [...antigos.filter(t => t.full || !tem.has(t.day + t.s)), ...novos].sort((a, b) => new Date(b.last) - new Date(a.last))
+}
+function mostrarFiltros2() {
+  const on = tem2()
+  $('stats-grid').classList.toggle('seis', on)
+  ;['op-at','op-prog'].forEach(id => { const o = $(id); if (o) { o.hidden = !on; o.disabled = !on } })
+}
+function planoTxt2(v) {
+  if (!v.atual) return { t:'Sem plano', sub:v.rasc ? 'Avaliação pela metade' : 'Não fez a avaliação' }
+  const fim = { reavaliar:'Hora da reavaliação', avaliacao_final:'Hora da avaliação final', sugerir_repetir:'Fez menos da metade' }[v.sit.tela]
+  return { t:nomeCiclo(v.atual), sub:`${fim || `Semana ${v.sit.semana} de 4`} · ${v.sit.feitos} de ${v.sit.total} treinos` }
+}
+// Prioridade: a que a 2.0 gravou; sem ela, a conta de sempre
+function critDe(c, counts) { const k = c?.resultado?.critico; return SIGNAL_LABELS[k] ? k : criticalSignalFor(counts) }
+
+function topo2(v) {
+  const c = v.atual, ch = []
+  if (c && FAIXA_CLS[c.faixa]) ch.push(`<span class="chip ${FAIXA_CLS[c.faixa]}">Faixa ${c.faixa}</span>`)
+  if (c) ch.push(`<span class="chip">Treina ${c.por_semana}× por semana${v.diasTxt ? ': ' + v.diasTxt : ''}</span>`)
+  if (c && !c.saltos) ch.push('<span class="chip">Plano sem saltos</span>')
+  if (v.rasc) ch.push(`<span class="chip mid">Parou uma avaliação no meio em ${fmt(v.rasc.atualizado_em)}</span>`)
+  ch.push(v.cons ? `<span class="chip ${v.cons.aceito ? '' : 'bad'}">${v.cons.aceito ? 'Autorizou' : 'Não autorizou'} o uso dos dados em ${fmt(v.cons.criado_em)}</span>` : '<span class="chip mid">Ainda sem autorização de dados</span>')
+  return `<div class="mh-chips">${ch.join('')}</div>${v.avisos.length ? `<div class="avisos">${v.avisos.map(a => `<div class="aviso">${esc(a.txt)}</div>`).join('')}</div>` : ''}`
+}
+function resultado2Html(c) {
+  const r = c?.resultado
+  if (!r || typeof r !== 'object') return ''
+  const porque = { alerta:'por causa de um sinal de alerta', nota:'pelas respostas sobre dor e rotina', fratura:'por causa de fratura por estresse' }[r.motivo]
+  const al = lst(r.alertas)
+  return `<div class="sec"><div class="sec-t">Resultado</div><div class="sec-s" style="margin-bottom:10px">A faixa define a dose e os saltos do plano.</div>
+    <div class="sig-list">${FAIXA_CLS[r.faixa] ? `<span class="chip ${FAIXA_CLS[r.faixa]}">Faixa ${r.faixa}${porque ? ' ' + porque : ''}</span>` : ''}${Number.isFinite(r.dor) ? `<span class="chip">Dor ${r.dor}/10</span>` : ''}</div>
+    ${al.length ? `<div class="avisos">${al.map(a => `<div class="aviso">Sinal de alerta: ${esc(ALERTA_TXT[a] || corta(a))}</div>`).join('')}</div>` : ''}</div>`
+}
+
+// Aba Exercícios da 2.0: mostra a lista gravada (a mesma que o aluno vê), sem recalcular
+function renderExercicios2(s, body) {
+  const v = s.v2, dias = ['Treino A','Treino B','Treino C'], uid = s.id
+  const ia = v.ciclos.indexOf(v.atual), i = exMonth == null || !v.ciclos[exMonth] ? ia : exMonth, c = v.ciclos[i], atual = i === ia
+  const seletor = v.ciclos.length > 1 ? `<div class="mes-sel">${v.ciclos.map((x, k) => `<button class="mes-btn${k===i?' on':''}" onclick="verMes(${k})">${esc(nomeCiclo(x))}${x.repete ? ' (repetido)' : ''}${k===ia?' · atual':''}</button>`).join('')}</div>` : ''
+  const troca = new Map(v.trocas.filter(t => t.ciclo_id === c.id).map(t => [t.original, t]))
+  const ativos = atual ? (s.blocks||[]).filter(b => b.active) : [], extras = atual ? (s.extras||[]).filter(e => e.active) : []
+  const fora = (id, t) => FORA_DO_PLANO.has(id) || ativos.some(b => b.exercise_id === id && (b.session_idx == null || Number(b.session_idx) === t))
+  const flagged = flaggedSignals(s)
+  const cards = dias.map((nome, t) => {
+    const base = lst(lst(c.treinos)[t]).map(e => typeof e === 'string' ? { id:e } : e).filter(e => e?.id && !fora(e.id, t))
+    const ex = extras.filter(e => (e.session_idx == null ? 0 : Number(e.session_idx)) === t && !base.some(b => b.id === e.exercise_id)).map(e => ({ id:e.exercise_id, extra:true }))
+    const rows = [...base, ...ex].map(e => {
+      const tr = troca.get(e.id), id = esc(e.id), seguro = !!EX_NAME[e.id]
+      const dica = e.extra ? 'Remover este exercício adicionado' : 'Tirar deste treino'
+      return `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${seguro ? exNomeVideo(e.id) : id}</div>${e.dose ? `<div class="dose">${esc(corta(e.dose, 60))}</div>` : ''}${
+        e.extra ? '<span class="plan-ex-tag man">Adicionado por você</span>' : `<div class="plan-ex-reason">${esc(exReason(e.id, flagged) || 'sem achado')}</div>`}${
+        tr ? `<span class="plan-ex-tag troca">Trocado por ${esc(exName(tr.substituto))} · ${tr.motivo === 'dor' ? 'sentiu dor' : 'achou difícil'}</span>` : ''}</div>${
+        atual && seguro ? `<button class="plan-ex-rm" title="${dica}" aria-label="${dica}: ${esc(exName(e.id))}" onclick="onRemEx('${uid}','${t}','${id}',${!!e.extra},false)">×</button>` : ''}</div>`
+    }).join('') || '<div class="plan-empty">Sem exercícios</div>'
+    return `<div class="plan-card" data-treino="${t}" data-user="${uid}"><h5>${nome}<small>${plural(base.length + ex.length,'exercício','exercícios')}</small></h5>${rows}${atual ? `<button class="plan-ex-add" onclick="openExPicker('${uid}','${t}')">+ Adicionar exercício</button>` : ''}</div>`
+  }).join('')
+  const tirados = ativos.filter(b => !FORA_DO_PLANO.has(b.exercise_id))
+  const tir = tirados.length ? `<div class="sec"><div class="sec-t">Tirados por você</div><div class="sec-s">Não aparecem no treino indicado, neste mês nem nos próximos.</div>
+    <div class="box">${tirados.map(b => `<div class="plan-ex blocked"><div class="txt"><div class="plan-ex-name">${esc(exName(b.exercise_id))}</div><div class="plan-ex-reason">${b.session_idx == null ? 'Todos os treinos' : dias[Number(b.session_idx)] || ''}</div></div><button class="btn btn-s btn-ghost" onclick="unblockEx('${uid}',${Number(b.id)})">Devolver</button></div>`).join('')}</div></div>` : ''
+  const n = v.feitos.filter(f => f.ciclo_id === c.id).length
+  body.innerHTML = `<div class="sec">${seletor}
+    <div class="plan-head"><span class="sec-t" style="margin:0">${esc(nomeCiclo(c))}</span><span class="chip">${atual ? `Semana ${v.sit.semana} de 4 · ` : ''}${n} de ${c.por_semana * 4} treinos</span></div>
+    <div class="sec-s">${atual ? 'É a lista que o aluno vê no app agora.' : 'Lista que o aluno recebeu nesta fase.'} Começou em ${fmt(c.inicio + 'T12:00:00')}.${atual ? ' Use × para tirar um exercício e "+ Adicionar exercício" para incluir outro.' : ''}</div>
+    <div class="plan-grid">${cards}</div></div>${tir}`
+}
+
+// Aba "Dor e trocas"
+function renderDor2(s, body) {
+  const v = s.v2, l = v.dorSem.slice(-16), dia = k => fmtShort(k + 'T12:00:00')
+  const cor = n => n >= 7 ? 'r' : n >= 4 ? 'a' : 'g'
+  const dor = v.dorAtual == null ? '<div class="empty">Ainda não respondeu à pergunta da dor da semana.</div>' :
+    `<div class="box"><div class="wk-bars" style="--n:${l.length}">${l.map(x => `<div class="wk-col" title="Semana de ${dia(x.semana)}: ${x.valor == null ? 'sem resposta' : 'dor ' + x.valor}"><span class="wk-num">${x.valor ?? '–'}</span><div class="wk-bar ${x.valor == null ? '' : cor(x.valor)}" style="height:${x.valor == null ? 3 : Math.max(3, x.valor * 11)}px"></div></div>`).join('')}</div>
+    <div class="wk-lab" style="--n:${l.length}">${l.map((x, i) => `<span>${l.length <= 9 || (l.length - 1 - i) % 2 === 0 ? dia(x.semana) : ''}</span>`).join('')}</div></div>`
+  const nomeC = new Map(v.ciclos.map(c => [c.id, nomeCiclo(c)]))
+  const tr = v.trocas.slice().sort((a, b) => new Date(b.atualizado_em) - new Date(a.atualizado_em))
+  body.innerHTML = `<div class="sec"><div class="sec-t">Dor por semana</div><div class="sec-s">Nota de 0 a 10 que o aluno dá no app a cada semana. O traço é semana sem resposta.</div>${dor}</div>
+    <div class="sec"><div class="sec-t">Exercícios que não conseguiu fazer</div><div class="sec-s">A troca vale até o fim da fase em que foi feita.</div>${tr.length ? `<div class="box">${tr.map(t => `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${esc(exName(t.original))} → ${esc(exName(t.substituto))}</div><div class="plan-ex-reason">${t.motivo === 'dor' ? 'Sentiu dor' : 'Achou difícil'} · ${esc(nomeC.get(t.ciclo_id) || '')} · ${fmt(t.atualizado_em)}</div></div></div>`).join('')}</div>` : '<div class="empty">Nenhuma troca até agora.</div>'}</div>`
+}
+
+// ── DATAS (sempre pelo dia do calendário no fuso do aparelho, não por "24 horas") ──
+const DAY = 86400000
+function dayKey(d) { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0') }
+function keyToDate(k) { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d) }
+function todayStart() { const t = new Date(); t.setHours(0,0,0,0); return t }
+// Quantos dias de calendário se passaram (hoje = 0, ontem = 1)
+function daysAgo(d) { if (!d) return null; const x = new Date(d); x.setHours(0,0,0,0); return Math.round((todayStart() - x) / DAY) }
+function agoText(n) { return n == null ? 'Nunca' : n <= 0 ? 'Hoje' : n === 1 ? 'Ontem' : `Há ${n} dias` }
+function agoClass(n) { return n == null ? 'none' : n <= 3 ? 'ok' : n <= 7 ? 'mid' : 'bad' }
+function mondayOf(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x }
+const NIVEL_TXT = { init:'Iniciante', mid:'Intermediário', adv:'Avançado' }
+function nivelTxt(n) { return NIVEL_TXT[n] || '—' }
+function plural(n, um, varios) { return n === 1 ? `1 ${um}` : `${n} ${varios}` }
+
+// Treinos feitos, montados a partir dos exercícios marcados (exercise_logs).
+// O app não fixa dia da semana: o aluno faz A, B e C quando quiser.
+// Um "treino" = um Treino (A/B/C) com exercícios marcados num mesmo dia.
+// Completo = 3 ou mais exercícios marcados; parcial = 1 ou 2.
+const TREINO_COMPLETO = 3
+function buildTreinos(logs) {
+  const map = new Map()
+  ;(logs || []).forEach(l => {
+    if (!l.checked || !l.done_at) return
+    const s = ['a','b','c'].includes(l.session_id) ? l.session_id : '?'
+    const k = dayKey(l.done_at) + '|' + s
+    if (!map.has(k)) map.set(k, { day: dayKey(l.done_at), s, ex: new Set(), last: l.done_at })
+    const t = map.get(k); t.ex.add(l.exercise_id)
+    if (new Date(l.done_at) > new Date(t.last)) t.last = l.done_at
+  })
+  return [...map.values()].map(t => ({ ...t, n: t.ex.size, full: t.ex.size >= TREINO_COMPLETO }))
+    .sort((a, b) => new Date(b.last) - new Date(a.last))
+}
+function treinosDesde(treinos, dias) {
+  const lim = todayStart().getTime() - (dias - 1) * DAY
+  return treinos.filter(t => keyToDate(t.day).getTime() >= lim)
+}
+
+// Avaliação gravada pelo app: scores = { overall, scores: { mobilidade, estabilidade, controle_motor, propulsao, equilibrio } }
+// (versões antigas podiam ter outro formato; tudo passa por aqui)
+const CATEGORY_INFO = {
+  mobilidade:{ label:'Mobilidade', color:'#38BDF8' },
+  estabilidade:{ label:'Estabilidade', color:'#4ADE80' },
+  controle_motor:{ label:'Controle motor', color:'#A78BFA' },
+  propulsao:{ label:'Propulsão', color:'#FB923C' },
+  equilibrio:{ label:'Equilíbrio', color:'#F472B6' }
+}
+const CATEGORY_ORDER = ['mobilidade','estabilidade','controle_motor','propulsao','equilibrio']
+function ckIndex(c) {
+  if (!c) return null
+  const sc = c.scores
+  if (sc && typeof sc === 'object' && typeof sc.overall === 'number') return Math.round(sc.overall)
+  if (typeof c.overall === 'number') return Math.round(c.overall)
+  if (sc && typeof sc === 'object') { const v = Object.values(sc).filter(x => typeof x === 'number'); if (v.length) return Math.round(v.reduce((a,b)=>a+b,0)/v.length) }
+  return null
+}
+function ckCats(c) {
+  const sc = c && c.scores
+  const inner = sc && typeof sc === 'object' && sc.scores && typeof sc.scores === 'object' ? sc.scores : sc
+  const out = {}
+  if (inner && typeof inner === 'object') CATEGORY_ORDER.forEach(k => { if (typeof inner[k] === 'number') out[k] = inner[k] })
+  return out
+}
+function ckOnb(c) { return (c && c.onboarding && typeof c.onboarding === 'object') ? c.onboarding : {} }
+// Dor relatada pelo aluno na última avaliação (0–10). null = não informou.
+function painOf(c) {
+  const o = ckOnb(c)
+  if (o.painToday === 'Não') return 0
+  const v = parseInt(o.painIntensity); return isNaN(v) ? null : v
+}
+function idxClass(v) { return v == null ? 'none' : v >= 70 ? 'ok' : v >= 40 ? 'mid' : 'bad' }
+const IDX_COLOR = { ok:'var(--verde)', mid:'var(--amar)', bad:'var(--verm)', none:'var(--dim)' }
+
+// ── PAINEL ──
+async function loadDashboard() {
+  $('dash-sub').textContent = 'Carregando dados...'
+  try {
+    const [profiles, checkups, sessions, exlogs, extras, notes, blocks, dados2] = await Promise.all([
+      fetchAll('profiles'), fetchAll('checkups'), fetchAll('sessions'), fetchAll('exercise_logs'),
+      fetchAll('protocol_extras'), fetchAll('student_notes'), fetchAll('protocol_blocks'), carregar2()
+    ])
+    const by = (rows) => { const m = new Map(); (rows||[]).forEach(r => { if (!m.has(r.user_id)) m.set(r.user_id, []); m.get(r.user_id).push(r) }); return m }
+    const ckBy = by(checkups.data), seBy = by(sessions.data), lgBy = by(exlogs.data), exBy = by(extras.data), nBy = by(notes.data), bBy = by(blocks.data)
+    allStudents = (profiles.data||[]).filter(p => p.role !== 'admin').map(p => {
+      const pCheckups = (ckBy.get(p.id)||[]).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))
+      const pSessions = (seBy.get(p.id)||[]).sort((a,b) => new Date(b.created_at)-new Date(a.created_at))
+      const pLogs = (lgBy.get(p.id)||[]).sort((a,b) => new Date(b.done_at)-new Date(a.done_at))
+      const latestCheckup = pCheckups[0], latestSession = pSessions[0]
+      const v2 = montar2(p.id, dados2, pCheckups)
+      const treinos = juntarTreinos2(buildTreinos(pLogs), v2)
+      const lastTreino = treinos[0] ? treinos[0].last : null
+      const pm = Math.max(0, Math.min(2, parseInt(latestSession?.plan_month) || 0))
+      const cw = Math.max(0, Math.min(4, parseInt(latestSession?.completed_weeks) || 0))
+      return { ...p,
+        checkups:pCheckups, sessions:pSessions, logs:pLogs, extras:exBy.get(p.id)||[], blocks:bBy.get(p.id)||[], notes:nBy.get(p.id)||[],
+        latestCheckup, latestSession, nivel: latestCheckup?.nivel || '—',
+        treinos, last_treino:lastTreino, last_ago: daysAgo(lastTreino),
+        t7: treinosDesde(treinos.filter(t => t.full), 7).length,
+        plan_month: pm, completed_weeks: cw, has_plan: !!latestSession,
+        overall: ckIndex(latestCheckup), pain: v2?.dorAtual ?? painOf(latestCheckup),
+        v2, ...(v2?.atual ? { has_plan: true, plan_month: v2.mes } : {})
+      }
+    })
+    mostrarFiltros2()
+    renderStats()
+    applyFilters()
+    if (currentStudentId && allStudents.some(s => s.id === currentStudentId)) openProfile(currentStudentId)
+    $('dash-sub').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}` + (dados2.erro ? ' · Dados da 2.0 não carregaram: ' + dados2.erro : '')
+  } catch(e) { $('dash-sub').textContent = 'Erro ao carregar: ' + e.message }
+}
+
+// Grupos usados pelos números do topo e pelo filtro "Situação"
+const SITUACAO = {
+  ativos: s => s.last_ago != null && s.last_ago <= 6,
+  pararam: s => s.last_ago != null && s.last_ago >= 7,
+  pararam14: s => s.last_ago != null && s.last_ago >= 14,
+  nunca: s => s.last_ago == null,
+  novos: s => daysAgo(s.created_at) != null && daysAgo(s.created_at) <= 6,
+  atencao: s => !!s.v2?.avisos.length
+}
+function renderStats() {
+  const n = k => allStudents.filter(SITUACAO[k]).length
+  const sit = $('f-sit').value
+  const card = (k, v, l, cls) => `<button class="stat ${cls||''}${sit===k?' on':''}" onclick="setSit('${k}')"><div class="stat-val">${v}</div><div class="stat-label">${l}</div></button>`
+  $('stats-grid').innerHTML =
+    card('', allStudents.length, 'Alunos') +
+    card('ativos', n('ativos'), 'Treinaram nos últimos 7 dias', 'good') +
+    card('pararam', n('pararam'), 'Pararam: 7+ dias sem treinar', 'bad') +
+    card('nunca', n('nunca'), 'Ainda não treinaram', 'warn') +
+    card('novos', n('novos'), 'Entraram nos últimos 7 dias') +
+    (tem2() ? card('atencao', n('atencao'), 'Precisam de atenção', 'bad') : '')
+}
+function setSit(k) { $('f-sit').value = ($('f-sit').value === k && k) ? '' : k; applyFilters() }
+
+function applyFilters() {
+  const q = $('f-name').value.toLowerCase().trim()
+  const sit = $('f-sit').value, mes = $('f-mes').value, dor = $('f-dor').value, ord = $('f-ord').value
+  let list = allStudents.filter(s => {
+    if (q && !(s.nome||'').toLowerCase().includes(q) && !(s.email||'').toLowerCase().includes(q)) return false
+    if (sit && !SITUACAO[sit](s)) return false
+    if (mes !== '' && (!s.has_plan || s.plan_month !== Number(mes))) return false
+    if (dor) { const [mn,mx] = dor.split('-').map(Number); if (s.pain == null || s.pain < mn || s.pain > mx) return false }
+    return true
+  })
+  const t = s => s.last_treino ? new Date(s.last_treino).getTime() : 0
+  const nm = s => (s.nome || s.email || '').toLowerCase()
+  if (ord === 'recente') list.sort((a,b) => t(b) - t(a) || nm(a).localeCompare(nm(b)))
+  else if (ord === 'parado') list.sort((a,b) => (a.last_treino ? t(a) : Infinity) - (b.last_treino ? t(b) : Infinity) || nm(a).localeCompare(nm(b)))
+  else if (ord === 'novo') list.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))
+  else list.sort((a,b) => nm(a).localeCompare(nm(b), 'pt-BR'))
+  filteredStudents = list
+  $('filter-count').textContent = list.length === allStudents.length ? `${list.length} alunos` : `${list.length} de ${allStudents.length} alunos`
+  renderStats()
+  renderStudentList(list)
+}
+
+function avatarHtml(s) { return safeUrl(s.photo_url) ? `<img src="${safeUrl(s.photo_url)}" alt="">` : initials(s.nome, s.email) }
+function planoTxt(s) {
+  if (s.v2) return planoTxt2(s.v2)
+  if (!s.has_plan) return { t:'Sem plano', sub:'Não fez o check-up' }
+  return { t:`Mês ${s.plan_month+1}`, sub:`Semana ${Math.min(4, s.completed_weeks+1)} de 4` }
+}
+function renderStudentList(list) {
+  if (!list.length) { $('student-list').innerHTML = '<div class="empty">Nenhum aluno com esses filtros.</div>'; return }
+  $('student-list').innerHTML = list.map(s => {
+    const pl = planoTxt(s)
+    const pips = Array.from({ length: metaDe(s) }, (_, i) => i).map(i => `<i class="${i < s.t7 ? 'on' : ''}"></i>`).join('')
+    const ic = idxClass(s.overall)
+    return `<button class="st-row" onclick="openProfile('${s.id}')">
+      <div class="st-who"><div class="avatar">${avatarHtml(s)}</div>
+        <div style="min-width:0"><div class="st-name">${esc(s.nome || s.email.split('@')[0])}</div><div class="st-email">${esc(s.email)}</div></div></div>
+      <div class="st-cell"><span class="st-lab">Plano</span>${pl.t}<small>${pl.sub}</small>${s.v2?.avisos.length ? `<small class="at">${esc(s.v2.avisos[0].curto)}</small>` : ''}</div>
+      <div class="st-cell"><span class="st-lab">Últimos 7 dias</span><span class="pips" aria-hidden="true">${pips}</span>${plural(s.t7,'treino','treinos')}</div>
+      <div class="st-cell"><span class="st-lab">Último treino</span><span class="last ${agoClass(s.last_ago)}">${agoText(s.last_ago)}</span>${s.last_treino?`<small>${fmt(s.last_treino)}</small>`:''}</div>
+      <div class="st-cell"><span class="st-lab">Índice</span><span class="idx" style="color:${IDX_COLOR[ic]}">${s.overall ?? '—'}</span>${s.pain!=null?`<small>Dor ${s.pain}/10</small>`:''}</div>
+      <div class="chev" aria-hidden="true">›</div>
+    </button>`
+  }).join('')
+}
+
+// ── PERFIL ──
+const TABS = [['exercicios','Exercícios'],['frequencia','Frequência'],['avaliacoes','Avaliações'],['historico','Histórico']]
+function openProfile(userId) {
+  const s = allStudents.find(x => x.id === userId)
+  if (!s) return
+  if (currentStudentId !== userId) { freqWeeks = 8; histLimit = 40; exMonth = null }
+  currentStudentId = userId
+  $('modal').classList.add('open')
+  document.body.style.overflow = 'hidden'
+  const pl = planoTxt(s)
+  const flagged = flaggedSignals(s)
+  const crit = critDe(s.latestCheckup, signalCountsForStudent(s))
+  const foci = SIGNAL_ORDER2.filter(sig => flagged.has(sig)).sort((a,b) => (b===crit) - (a===crit))
+  const focoHtml = s.latestCheckup
+    ? (foci.length
+        ? `<div class="mh-focus"><span class="mh-focus-t">Pontos de atenção:</span>${foci.map(sig => `<span class="chip ${sig===crit?'or':'mid'}">${sig===crit?'★ ':''}${esc(SIGNAL_LABELS[sig]?.d || sig)}</span>`).join('')}</div>`
+        : `<div class="mh-focus"><span class="chip ok">Sem pontos de atenção na última avaliação</span></div>`)
+    : ''
+  const phone = String(s.phone||'').replace(/\D/g,'')
+  const wa = phone.length >= 10 ? ` · <a href="https://wa.me/${phone.length<=11?'55':''}${phone}" target="_blank" rel="noopener">WhatsApp ${esc(s.phone)}</a>` : (s.phone ? ' · '+esc(s.phone) : '')
+  $('modal-header').innerHTML = `
+    <button class="modal-close" onclick="closeModal()" aria-label="Fechar">&times;</button>
+    <div class="avatar">${avatarHtml(s)}</div>
+    <div class="mh-info">
+      <div class="mh-name" id="mh-name">${esc(s.nome || 'Aluno sem nome')}</div>
+      <div class="mh-contact">${esc(s.email)}${wa}</div>
+      <div class="mh-chips">
+        <span class="chip ${agoClass(s.last_ago)==='none'?'':agoClass(s.last_ago)}">Último treino: ${agoText(s.last_ago).toLowerCase()}</span>
+        <span class="chip">${pl.t}${s.has_plan?' · '+pl.sub:''}</span>
+        <span class="chip">${plural(s.t7,'treino','treinos')} nos últimos 7 dias</span>
+        ${s.overall!=null?`<span class="chip ${idxClass(s.overall)}">Índice ${s.overall}</span>`:''}
+        ${s.latestCheckup?`<span class="chip">Nível ${nivelTxt(s.nivel).toLowerCase()}</span>`:''}
+        <span class="chip">Aluno desde ${fmt(s.created_at)}</span>
+      </div>
+      ${focoHtml}${s.v2 ? topo2(s.v2) : ''}
+    </div>`
+  if (activeTab === 'dor' && !s.v2) activeTab = 'exercicios'
+  $('modal-tabs').innerHTML = abasDe(s).map(([k,l]) =>
+    `<button class="tab${k===activeTab?' active':''}" role="tab" aria-selected="${k===activeTab}" onclick="switchTab('${k}')">${l}</button>`).join('')
+  renderProfileTab()
+}
+function destroyChart() { if (avChart) { avChart.destroy(); avChart = null } }
+function closeModal() { destroyChart(); $('modal').classList.remove('open'); document.body.style.overflow = ''; currentStudentId = null }
+$('modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal() })
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !currentStudentId) return
+  const pk = document.querySelector('.plan-ex-picker'); if (pk) { pk.remove(); return }
+  closeModal()
+})
+function switchTab(t) {
+  activeTab = t
+  $('modal-tabs').querySelectorAll('.tab').forEach((el, i) => { const on = abasDe(allStudents.find(x => x.id === currentStudentId))[i][0] === t; el.classList.toggle('active', on); el.setAttribute('aria-selected', on) })
+  destroyChart()
+  renderProfileTab()
+}
+function renderProfileTab() {
+  const s = allStudents.find(x => x.id === currentStudentId)
+  if (!s) return
+  const body = $('modal-body')
+  if (activeTab === 'historico') renderTimeline(s, body)
+  else if (activeTab === 'avaliacoes') renderAvaliacoes(s, body)
+  else if (activeTab === 'frequencia') renderFrequencia(s, body)
+  else if (activeTab === 'dor') renderDor2(s, body)
+  else if (s.v2?.ciclos.length) renderExercicios2(s, body)
+  else renderExercicios(s, body)
+}
+
+// ── HISTÓRICO ──
+let histLimit = 40
+function renderTimeline(s, body) {
+  const items = []
+  ;(s.checkups||[]).forEach(c => items.push({ date:c.created_at, type:'av', c }))
+  ;(s.treinos||[]).forEach(t => items.push({ date:t.last, type:'treino', t }))
+  ;(s.notes||[]).forEach(n => items.push({ date:n.created_at, type:'note', text:n.note }))
+  items.sort((a,b) => new Date(b.date)-new Date(a.date))
+  if (!items.length) { body.innerHTML = '<div class="empty">Nenhuma atividade registrada ainda.</div>'; return }
+  const when = d => `${fmt(d)} às ${new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`
+  const html = items.slice(0, histLimit).map(it => {
+    if (it.type === 'av') {
+      const v = ckIndex(it.c)
+      return `<div class="tl-item"><div class="tl-dot av"></div><div class="tl-body"><div class="tl-title">Fez uma avaliação${v!=null?` · Índice ${v}`:''}</div><div class="tl-meta">${when(it.date)}</div></div></div>`
+    }
+    if (it.type === 'treino') {
+      const t = it.t, nome = t.s === '?' ? 'um treino' : 'o Treino ' + t.s.toUpperCase()
+      return `<div class="tl-item"><div class="tl-dot ${t.full?'treino':'parc'}"></div><div class="tl-body"><div class="tl-title">${t.v2 ? (t.marcado ? 'Marcou que já tinha feito' : 'Fez') : t.full?'Fez':'Começou'} ${nome}${t.v2 && !t.n ? '' : ` · ${plural(t.n,'exercício marcado','exercícios marcados')}`}</div><div class="tl-meta">${when(t.last)}</div><div class="tl-detail">${[...t.ex].map(id => esc(exName(id))).join(' · ')}</div></div></div>`
+    }
+    return `<div class="tl-item"><div class="tl-dot note"></div><div class="tl-body"><div class="tl-title">Observação</div><div class="tl-meta">${when(it.date)}</div><div class="tl-detail">${esc(it.text)}</div></div></div>`
+  }).join('')
+  const more = items.length > histLimit ? `<button class="btn btn-s btn-ghost" onclick="histLimit+=40;renderProfileTab()">Mostrar mais (${items.length - histLimit})</button>` : ''
+  body.innerHTML = `<div class="sec"><div class="sec-t">Histórico</div><div class="sec-s">Treinos, avaliações e observações, do mais recente para o mais antigo.</div><div class="timeline">${html}</div>${more}</div>`
+}
+
+// ── MOTOR DO PLANO (cópia do app: manter em sincronia com o index.html) ──
+const SIGNAL_LABELS = {
+  tornozelo:{ n:'Tornozelo', d:'Restrição de tornozelo' },
+  quadril_mob:{ n:'Mobilidade quadril', d:'Restrição de mobilidade de quadril' },
+  gluteo:{ n:'Glúteo', d:'Fraqueza de glúteo' },
+  propriocepcao:{ n:'Propriocepção', d:'Déficit de propriocepção' },
+  panturrilha:{ n:'Panturrilha', d:'Fraqueza de panturrilha' },
+  quadril_forca:{ n:'Controle quadril', d:'Déficit de controle motor de quadril' },
+  flexores:{ n:'Flexores', d:'Encurtamento de flexores de quadril' }
+}
+const SIGNAL_ORDER2 = ['tornozelo','quadril_mob','gluteo','propriocepcao','panturrilha','quadril_forca','flexores']
+const TESTE_INFO = {
+  agachamento:{ title:'Agachamento completo', opts:{ calc:'Calcanhares saíram do chão', fundo:'Não consegui descer completamente', dor_calc:'Dor no calcanhar ou no tendão de Aquiles', dor_joelho:'Dor no joelho', dor_outro:'Dor em outro lugar', nao_fez:'Não conseguiu fazer o teste', ok:'Consegui sem dificuldade' } },
+  pelvica:{ title:'Elevação pélvica', opts:{ nao_mant:'Não consegui manter a posição', caimbra:'Câimbra nos isquiotibiais', lombar:'Sentiu mais a lombar do que o glúteo', dor_outro:'Dor em outro lugar', nao_fez:'Não conseguiu fazer o teste', ok:'Consegui manter sem dificuldade' } },
+  equilibrio:{ title:'Equilíbrio unilateral', opts:{ aberto_fail:'Não manteve com olhos abertos', fechado_fail:'Oscilou com olhos fechados', lado:'Um pé foi bem pior que o outro', dor_pe:'Dor no tornozelo ou no pé', dor_outro:'Dor em outro lugar', nao_fez:'Não conseguiu fazer o teste', ok:'Fácil nos dois' } },
+  panturrilha:{ title:'Elevação de panturrilha', opts:{ nao_rep:'Dif. completar 10 reps', dor_torn:'Dor ou limitação no tornozelo', dor_aquiles:'Dor no tendão de Aquiles', caimbra_pant:'Câimbra na panturrilha', vira:'O tornozelo virou para fora', dor_outro:'Dor em outro lugar', nao_fez:'Não conseguiu fazer o teste', ok:'Completou 10 reps' } },
+  stepdown:{ title:'Step-down test', opts:{ controle:'Dif. controlar a descida', valgo:'Joelho caiu p/ dentro (valgo)', dor_frente:'Dor na frente do joelho', tremor:'A perna tremeu', dor_outro:'Dor em outro lugar', nao_fez:'Não conseguiu fazer o teste', ok:'Descida controlada' } },
+  noventa:{ title:'Rotação de quadril 90/90', opts:{ nao_enc:'Joelhos não encostaram no chão', assim:'Diferença entre os lados', dor_virilha:'Dor na virilha ou no quadril', dor_outro:'Dor em outro lugar', nao_fez:'Não conseguiu fazer o teste', ok:'Encostou nos dois lados' } },
+  thomas:{ title:'Teste de Thomas', opts:{ levanta:'Perna levantou do chão', dor:'Dor ou desconforto', abre:'A perna de baixo abriu para o lado', dor_outro:'Dor em outro lugar', nao_fez:'Não conseguiu fazer o teste', ok:'Perna no chão, sem dor' } }
+}
+const EX_NAME = {
+  g_volta_mundo_4apoios:'Volta ao mundo (4 apoios)', g_volta_mundo:'Volta ao mundo (em pé)', g_cocoras:'Cócoras', g_prancha:'Prancha Frontal', g_panturrilha:'Elevação de Panturrilha Unilateral', g_equilibrio:'Equilíbrio Unilateral', g_stepdown:'Step-Down', g_terra:'Levantamento Terra 1 perna',
+  e_cocoras:'Cócoras', e_meio_ajoel:'Meio Ajoelhado', e_pe_fechado:'1 pé c/ olhos fechados', e_agach_ponta:'Agachamento ponta do pé', e_saltos_quad:'Saltos no quadrado', e_joelho_parede:'Joelho na Parede',
+  e_volta_mundo_4apoios:'Volta ao mundo (4 apoios)', e_volta_mundo:'Volta ao mundo (em pé)', e_noventa:'90/90', e_iliopsoas:'Alongamento do Iliopsoas',
+  e_elev_pelv:'Elevação Pélvica', e_coice:'Coice 4 Apoios', e_bulg:'Afundo Búlgaro',
+  e_prop_fechado:'1 pé c/ olhos fechados', e_prop_ponta:'Agachamento ponta do pé', e_prop_step:'Step-Down',
+  e_plant:'Plantiflexão', e_step_esp:'Step-Down', e_skatista:'Agachamento Skatista',
+  e_iliopsoas_esp:'Alongamento do Iliopsoas', e_agach_salto:'Agachamento com Salto', e_prancha_lat:'Prancha Lateral Dinâmica', e_escalador:'Escalador',
+  e_relogio_pe:'Relógio com o Pé', e_salto_lat_cong:'Salto Lateral e Congela', e_caminhada_ponta:'Caminhada na Ponta dos Pés', e_iso_pant_1pe:'Isometria Panturrilha 1 Perna', e_plant_6kg:'Plantiflexão c/ Peso Extra (6kg)', e_caminhada_ponta_6kg:'Caminhada na Ponta c/ Peso (6kg)',
+  e_cossack_assist:'Cossack Assistido', e_cossack:'Cossack', e_shin_box:'90/90 levanta',
+  e_aviaozinho:'Aviãozinho', e_elev_lat_degrau:'Elevação Lateral do Quadril', e_desliz_isoquit:'Deslizamento de Isquiotibiais', e_copen_isom:'Copenhagen Isometria', e_desliz_unilat:'Deslizamento Unilateral', e_copen_mov:'Copenhagen c/ Movimento', e_prancha_lat_abd:'Prancha Lateral c/ Abdução',
+  e_step_lateral:'Step-Down Lateral', e_sentar_levantar_1pe:'Sentar e Levantar na Cadeira', e_salto_cong:'Salto e Congela', e_aterrissagem_unilat:'Aterrissagem Unilateral',
+  e_deadbug:'Dead Bug', e_urso_estatico:'Urso Estático', e_toque_ombro_urso:'Toque de Ombros no Urso', e_pressao_anti_rot:'Anti-Rotação c/ Elástico', e_bird_dog:'Bird Dog'
+}
+// Vídeo de cada exercício (copiado do EX do index.html: mesmo vid). Atualizar junto se trocar um vídeo no app.
+const EX_VID = {'g_volta_mundo_4apoios':'6a54dec82c2f06556e0e0ef7','g_volta_mundo':'6a54dede0a9f72b511fbdb30','g_cocoras':'6a54e6240a9f72b511fbefb4','g_prancha':'6a54de5f0a7249098836dd59','g_panturrilha':'6a54deb92c2f06556e0e0e9c','g_equilibrio':'6a54e61e6bda3ac633cd7f78','g_stepdown':'6a67b75cab208488526e0974','g_terra':'6a54deb40a7249098836deca','e_cocoras':'6a54e6240a9f72b511fbefb4','e_meio_ajoel':'6a54e6181e490ba6e5ff98c0','e_pe_fechado':'6a54e61e6bda3ac633cd7f78','e_agach_ponta':'6a54e6133c9d9bf04f45ed85','e_saltos_quad':'6a54e62a3c9d9bf04f45edbf','e_joelho_parede':'6a91cc56b8cb77a9126afd5a','e_volta_mundo_4apoios':'6a54dec82c2f06556e0e0ef7','e_volta_mundo':'6a54dede0a9f72b511fbdb30','e_noventa':'6a54dec2453615a5c5ae7b22','e_iliopsoas':'6a54e6ce1e490ba6e5ff99d5','e_elev_pelv':'6a54dea33d8ea0afcdcb062e','e_coice':'6a54de9d0a9f72b511fbd9fc','e_bulg':'6a54dea77e2e4092887dad2e','e_prop_fechado':'6a54e61e6bda3ac633cd7f78','e_prop_ponta':'6a54e6133c9d9bf04f45ed85','e_prop_step':'6a67b75cab208488526e0974','e_plant':'6a54debe8c9a9181a2105568','e_step_esp':'6a67b75cab208488526e0974','e_skatista':'6a54deac8c9a9181a210550b','e_iliopsoas_esp':'6a54e6ce1e490ba6e5ff99d5','e_agach_salto':'6a54deb03c9d9bf04f45d869','e_prancha_lat':'6a54de65bb80b1338edbb5f6','e_escalador':'6a54de507e2e4092887dabe9','e_relogio_pe':'6a91cc67ba9e65956da34cd1','e_salto_lat_cong':'6a91cc6ecb84361f3454d75d','e_caminhada_ponta':'6a91cc3aa1adb2e9d492623a','e_iso_pant_1pe':'6a91cc459fa2c0570e3c3a83','e_plant_6kg':'6a54debe8c9a9181a2105568','e_caminhada_ponta_6kg':'6a91cc3aa1adb2e9d492623a','e_cossack_assist':'6a91cc367f584747a34f6138','e_cossack':'6a91cc3266ff92fe0131b051','e_shin_box':'6a92d1526e5e64f1eff47986','e_aviaozinho':'6a91cc52a1adb2e9d4926259','e_elev_lat_degrau':'6a91cc5ea1adb2e9d492626b','e_desliz_isoquit':'6a91cc63619f4f1a9226499d','e_copen_isom':'6a91cc2e03a5f237c689b5dd','e_desliz_unilat':'6a91cc5a0ee9e58ad80b92b5','e_copen_mov':'6a91cc4e03a5f237c689b5fa','e_prancha_lat_abd':'6a91cc6b07e388cdb3dee0ab','e_step_lateral':'6a91cc85b39e699fb51bd00a','e_sentar_levantar_1pe':'6a91cc7d24c2566c45709898','e_salto_cong':'6a91cc76b8cb77a9126afd83','e_aterrissagem_unilat':'6a91cc4a662f50c73d0de78c','e_deadbug':'6a91cc416b3b17990bb71592','e_urso_estatico':'6a91cc81cb84361f3454d78e','e_toque_ombro_urso':'6a91cc72ba9e65956da34ce3','e_pressao_anti_rot':'6a91cc2ab39e699fb51bcfb3','e_bird_dog':'6a91cc3e7f584747a34f615c'}
+const VTURB_BASE = 'https://scripts.converteai.net/5129f968-9c0f-495d-9f4c-842e6c88a022/players/'
+function exName(id) { return EX_NAME[id] || id || '—' }
+
+// Gerais na mesma ordem do GERAL_ORDEM do app (ver geralOrdemIds).
+
+// Mapa exercício → sinal(is) que o sugeriram, espelhando o SIGNAL_MAP do app.
+// Ex.: e_noventa → 'Restrição de mobilidade de quadril'. Derivação por varredura.
+const SIGNAL_LABEL = {
+  tornozelo:'Restrição de tornozelo',
+  quadril_mob:'Restrição de mobilidade de quadril',
+  gluteo:'Fraqueza de glúteo',
+  propriocepcao:'Déficit de propriocepção',
+  panturrilha:'Fraqueza de panturrilha',
+  quadril_forca:'Déficit de controle motor de quadril',
+  flexores:'Encurtamento de flexores de quadril'
+}
+// Estrutura idêntica ao SIGNAL_MAP do index.html: sig → months[] → {a,b,c:[ids]}
+const SIGNAL_POOL = {
+  tornozelo:[
+    {a:['e_cocoras','e_joelho_parede'],b:['e_pe_fechado','e_agach_ponta'],c:['e_cocoras','e_meio_ajoel','e_agach_ponta']},
+    {a:['e_relogio_pe'],b:['e_cocoras','e_agach_ponta'],c:['e_relogio_pe','e_meio_ajoel']},
+    {a:['e_salto_lat_cong'],b:['e_relogio_pe','e_salto_lat_cong'],c:['e_salto_lat_cong','e_agach_ponta']}],
+  quadril_mob:[
+    {a:['e_volta_mundo_4apoios','e_noventa'],b:['e_iliopsoas'],c:['e_volta_mundo','e_noventa']},
+    {a:['e_cossack_assist'],b:['e_volta_mundo','e_cossack_assist'],c:['e_cossack_assist','e_noventa']},
+    {a:['e_cossack','e_shin_box'],b:['e_cossack','e_noventa'],c:['e_shin_box','e_cossack_assist']}],
+  gluteo:[
+    {a:['e_elev_pelv'],b:['e_coice','e_bulg'],c:['e_elev_pelv','e_coice']},
+    {a:['e_bulg','e_aviaozinho'],b:['e_elev_lat_degrau','e_desliz_isoquit'],c:['e_aviaozinho','e_copen_isom']},
+    {a:['e_desliz_unilat','e_prancha_lat_abd'],b:['e_copen_mov','e_bulg'],c:['e_copen_mov','e_prancha_lat_abd']}],
+  propriocepcao:[
+    {a:['e_prop_fechado'],b:['e_prop_ponta','e_prop_step'],c:['e_prop_fechado','e_prop_ponta']},
+    {a:['e_aviaozinho'],b:['e_prop_fechado','e_aviaozinho'],c:['e_aviaozinho','e_prop_ponta']},
+    {a:['e_salto_lat_cong'],b:['e_prop_step','e_salto_lat_cong'],c:['e_salto_lat_cong','e_aviaozinho']}],
+  panturrilha:[
+    {a:['e_plant'],b:['e_plant'],c:['e_plant']},
+    {a:['e_caminhada_ponta'],b:['e_iso_pant_1pe'],c:['e_caminhada_ponta','e_iso_pant_1pe']},
+    {a:['e_plant_6kg'],b:['e_caminhada_ponta_6kg'],c:['e_plant_6kg','e_caminhada_ponta_6kg','e_iso_pant_1pe']}],
+  quadril_forca:[
+    {a:['e_step_esp'],b:['e_skatista','e_step_esp'],c:['e_skatista','e_agach_salto']},
+    {a:['e_step_lateral'],b:['e_sentar_levantar_1pe','e_salto_cong'],c:['e_step_lateral','e_copen_isom']},
+    {a:['e_aterrissagem_unilat'],b:['e_salto_cong','e_aterrissagem_unilat'],c:['e_aterrissagem_unilat','e_copen_mov']}],
+  flexores:[
+    {a:['e_iliopsoas_esp'],b:['e_prancha_lat','e_escalador'],c:['e_iliopsoas_esp','e_escalador']},
+    {a:['e_deadbug','e_bird_dog'],b:['e_urso_estatico','e_deadbug'],c:['e_deadbug','e_escalador']},
+    {a:['e_pressao_anti_rot','e_prancha_lat_abd'],b:['e_toque_ombro_urso','e_prancha_lat'],c:['e_pressao_anti_rot','e_toque_ombro_urso']}]
+}
+
+// ── Replicação fiel do plano do app (renderPlanView + showSessionFromPlan) ──
+// O app SEMPRE regenera o mês atual a partir dos signal_tiers atuais (index.html
+// renderPlanView), portanto aqui reconstruímos EXATAMENTE a lista que o aluno vê:
+// progressão de mês (M2+ evita exercícios do M1), família _assist (pleno bloqueia
+// assist), máximo de 2 aparições por treino, sinal crítico, manutenção de sinais
+// resolvidos e preenchimento final com gerais até 5–6 (GERAL_ORDEM do app).
+
+const readSessionField = (s, k, fb) => { try {
+  const v = (s.latestSession && s.latestSession[k]) || (s.sessions?.[0] && s.sessions[0][k]) || fb
+  return (typeof v === 'string') ? JSON.parse(v) : v
+} catch(e) { return fb } }
+
+// signalCounts + criticalSignal — iguais ao getActiveSignals do app (index.html)
+function signalCountsForStudent(s) {
+  const counts = {}
+  const ans = (s.latestCheckup && s.latestCheckup.answers && typeof s.latestCheckup.answers==='object') ? s.latestCheckup.answers : {}
+  Object.keys(TEST_SIGNALS).forEach(tid => {
+    ;(Array.isArray(ans[tid])?ans[tid]:[]).forEach(oid => {
+      (TEST_SIGNALS[tid][oid]||[]).forEach(sig => { counts[sig] = (counts[sig]||0)+1 })
+    })
+  })
+  return counts
+}
+function criticalSignalFor(counts) {
+  let max = 0, crit = null
+  SIGNAL_ORDER2.forEach(sig => { if ((counts[sig]||0) > max) { max = counts[sig]; crit = sig } })
+  return crit
+}
+// Mesmo signalExercisesForMonth do app (index.html): dedup + exercício válido
+function sigExForMonth(sig, tier, k) {
+  const months = SIGNAL_POOL[sig]; if (!months || !months[tier]) return []
+  const list = months[tier][k] || []
+  return list.filter((id,i) => list.indexOf(id)===i && EX_NAME[id])
+}
+// Exercícios "gêmeos" (mesmo padrão de movimento): nunca no mesmo treino.
+const GEMEOS_PLAN = { 'e_meio_ajoel':'e_joelho_parede', 'e_joelho_parede':'e_meio_ajoel' }
+
+// Bloco geral na mesma ordem do getGeralOrdem do app (varia só o "volta ao mundo").
+function geralOrdemIds(nivel) {
+  const vm = nivel === 'init' ? 'g_volta_mundo_4apoios' : 'g_volta_mundo'
+  return [vm, 'g_cocoras', 'g_prancha', 'g_panturrilha', 'g_terra', 'g_equilibrio', 'g_stepdown']
+}
+// Exercícios do plano base quando o treino fica vazio (idêntico ao baseExercisesForMonth do app).
+// Testes do check-up que nunca entram no programa (igual ao FORA_DO_PLANO do app).
+const FORA_DO_PLANO = new Set(['g_equilibrio'])
+function baseExercisesForMonth(monthIdx, nivel) {
+  const classic = ['e_prop_fechado', 'e_agach_ponta']
+  if (!monthIdx || monthIdx <= 0) return classic
+  const pool = geralOrdemIds(nivel).filter(id => EX_NAME[id])
+  if (!pool.length) return classic
+  const off = (monthIdx * 3) % pool.length
+  const out = []
+  ;[off, off + 2].forEach(start => {
+    for (let k = 0; k < pool.length; k++) {
+      const id = pool[(start + k) % pool.length]
+      if (!FORA_DO_PLANO.has(id) && !out.includes(id)) { out.push(id); break }
+    }
+  })
+  return out
+}
+
+// Reconstrói o plano atual do aluno → [[a_ids],[b_ids],[c_ids]] finais (5–6, como o app renderiza)
+function rebuildPlanForStudent(s) {
+  const tiers = readSessionField(s, 'signal_tiers', {})
+  const signalCounts = signalCountsForStudent(s)
+  const prevSignalCounts = readSessionField(s, 'prev_signals', {})
+  const criticalSignal = criticalSignalFor(signalCounts)
+  const monthIdx = Math.max(0, Math.min(2, parseInt(s.latestSession?.plan_month ?? s.sessions?.[0]?.plan_month ?? 0) || 0))
+  const nivel = s.nivel
+  // Bloco efetivo do sinal — idêntico ao effectiveSignalTier do app: quem já estava
+  // em treino acompanha o mês do plano (M1→bloco 0, M2→bloco 1, M3→bloco 2), mesmo
+  // que o tier gravado tenha ficado atrás. É isso que faz o Copenhagen (blocos 1–2)
+  // aparecer no app e sumir aqui quando usávamos só o tier cru.
+  const effTier = (sig) => {
+    const stored = tiers[sig] || 0
+    const inTraining = (prevSignalCounts[sig] || 0) > 0 || stored > 0
+    return inTraining ? Math.max(stored, Math.min(2, monthIdx)) : stored
+  }
+  let sigs = SIGNAL_ORDER2.filter(sig =>
+    (prevSignalCounts[sig]||0) > 0 || (signalCounts[sig]||0) > 0 || (tiers[sig]||0) > 0
+  )
+  // Aluno sem achados no M2+: infere os sinais pelos exercícios que ele viu no mês
+  // anterior (session_exercises), como o app faz com csd_sessoes_m/csd_sessionExercises.
+  if (sigs.length === 0 && monthIdx > 0) {
+    const sessExPrev = readSessionField(s, 'session_exercises', {})
+    const arrPrev = Object.keys(sessExPrev || {}).sort().map(k => sessExPrev[k]).filter(Array.isArray)
+    if (arrPrev.length) {
+      const done = new Set(arrPrev.flat())
+      SIGNAL_ORDER2.forEach(sig => {
+        const mm = SIGNAL_POOL[sig]; if (!mm) return
+        const owns = mm.some(mo => ['a','b','c'].some(kk => (mo[kk] || []).some(id => done.has(id))))
+        if (!owns) return
+        sigs.push(sig)
+        if (tiers[sig] === undefined) tiers[sig] = Math.min(2, monthIdx)
+      })
+    }
+  }
+  const usedBefore = new Set()
+  if (monthIdx > 0) {
+    sigs.forEach(sig => {
+      const mm = SIGNAL_POOL[sig]; if (!mm) return
+      const em = mm[Math.max(0, Math.min(2, monthIdx - 1))]
+      ;['a','b','c'].forEach(kk => ((em && em[kk]) || []).forEach(id => usedBefore.add(id)))
+    })
+  }
+  const chosenFam = {}, blockedFam = {}
+  if (monthIdx > 0) {
+    sigs.forEach(sig => {
+      const mm = SIGNAL_POOL[sig]; if (!mm) return
+      const pool = ['a','b','c'].flatMap(kk => sigExForMonth(sig, effTier(sig), kk)).filter((id,ix,self)=>self.indexOf(id)===ix)
+      pool.forEach(id => {
+        if (!/_assist$/.test(id)) return
+        const pleno = id.replace(/_assist$/,'')
+        if (pool.includes(pleno) && EX_NAME[pleno] && !usedBefore.has(pleno)) {
+          chosenFam[pleno] = pleno
+          ;(blockedFam[pleno] = blockedFam[pleno] || new Set()).add(id)
+        } else {
+          chosenFam[pleno] = chosenFam[pleno] || id
+        }
+      })
+    })
+  }
+  const monthAppear = {}
+  const sessoes = ['a','b','c'].map(k => {
+    const ids = []; const seen = new Set(); const seenNames = new Set(); const seenFam = new Set()
+    const addEx = (id) => {
+      if (!id || seen.has(id)) return
+      const nm = EX_NAME[id]; if (!nm || seenNames.has(nm)) return
+      const gemeo = GEMEOS_PLAN[id]; if (gemeo && seen.has(gemeo)) return
+      if ((monthAppear[id]||0) >= 2) return
+      const fk = id.replace(/_assist$/,'')
+      if (blockedFam[fk] && blockedFam[fk].has(id)) return
+      if (chosenFam[fk] && chosenFam[fk]!==id && EX_NAME[chosenFam[fk]]) return
+      if (seenFam.has(fk) && EX_NAME[fk] && fk!==id) return
+      seen.add(id); seenNames.add(nm); seenFam.add(fk); ids.push(id); monthAppear[id]=(monthAppear[id]||0)+1
+    }
+    sigs.forEach(sig => {
+      const mm = SIGNAL_POOL[sig]; if (!mm) return
+      const tier = effTier(sig)
+      if (monthIdx > 0) {
+        const spotList = sigExForMonth(sig, tier, k)
+        const spotNovo = spotList.filter(id => !usedBefore.has(id))
+        if (spotNovo.length) {
+          spotNovo.forEach(addEx)
+        } else {
+          const outros = ['a','b','c'].filter(kk=>kk!==k).flatMap(kk => sigExForMonth(sig, tier, kk)).filter((id,ix,self)=>self.indexOf(id)===ix)
+          const outrosNovos = outros.filter(id => !usedBefore.has(id))
+          if (outrosNovos.length) {
+            outrosNovos.forEach(addEx)
+          } else {
+            // Pool do tier esgotado: tenta tiers superiores por exercícios NOVOS
+            // antes de repetir o mês anterior (igual ao app).
+            let novoPool = []
+            for (let t = tier + 1; t <= 2 && novoPool.length === 0; t++) {
+              const livre = id => !usedBefore.has(id) && (monthAppear[id] || 0) < 2
+              const spotNew = sigExForMonth(sig, t, k).filter(livre)
+              const outrosNew = ['a','b','c'].filter(kk => kk !== k)
+                .flatMap(kk => sigExForMonth(sig, t, kk))
+                .filter((id,ix,self) => self.indexOf(id) === ix && livre(id))
+              novoPool = spotNew.concat(outrosNew).filter((id,ix,self) => self.indexOf(id) === ix)
+            }
+            ;(novoPool.length ? novoPool : spotList).forEach(addEx)
+          }
+        }
+      } else {
+        sigExForMonth(sig, tier, k).forEach(addEx)
+      }
+    })
+    if (criticalSignal) sigExForMonth(criticalSignal, effTier(criticalSignal), k)
+      .filter(id => !usedBefore.has(id))
+      .forEach(addEx)
+    if (ids.length===0) baseExercisesForMonth(monthIdx, nivel).forEach(addEx)
+    return ids
+  })
+  // Lista do mês gravada pelo app (_planos[mês] em session_exercises): é a que o
+  // aluno VÊ em qualquer aparelho (o app restaura ela no login). Se existir para o
+  // mês atual, usamos ela no lugar da gerada — senão o painel divergia de quem
+  // tinha lista feita por versão antiga do motor.
+  let baseSessoes = sessoes
+  const plSaved = readSessionField(s, 'session_exercises', {})?._planos?.[monthIdx]
+  if (Array.isArray(plSaved) && plSaved.length >= 3 &&
+      plSaved.slice(0, 3).every(a => Array.isArray(a)) && plSaved.slice(0, 3).some(a => a.length)) {
+    baseSessoes = plSaved.slice(0, 3)
+  }
+  // Bloqueios do painel (protocol_blocks), igual ao app (showSessionFromPlan):
+  // - antigos (antes de BLOQUEIO_SEM_REPOR): saem ANTES do preenchimento, que põe
+  //   outro exercício geral no lugar (mantém o treino que o aluno já tinha);
+  // - novos: saem DEPOIS, sem repor (o treino fica menor).
+  // Bloqueio com session_idx vale só para aquele treino; sem (antigos) vale para os três.
+  const ativos = (s.blocks || []).filter(b => b.active)
+  return completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, ativos)
+}
+
+// Bloqueios feitos a partir de 21/dez/2026 15:47 (BRT) não são repostos por outro
+// exercício. Os anteriores continuam como eram. Mesma data no index.html.
+const BLOQUEIO_SEM_REPOR = Date.parse('2026-12-21T18:47:00Z')
+function bloqueioSemRepor(b) {
+  const t = Date.parse(b && b.created_at)
+  return !isNaN(t) && t >= BLOQUEIO_SEM_REPOR
+}
+
+// Passo final do app: tira o que não vale e os bloqueios antigos, completa cada
+// treino até 5–6 com o bloco geral (giro por treino e por mês) e por último tira
+// os bloqueios novos, sem repor. Igual ao showSessionFromPlan.
+function completarTreinos(baseSessoes, monthIdx, nivel, blockedFam, blocos) {
+  const MIN = 5, MAX = 6
+  blockedFam = blockedFam || {}
+  blocos = blocos || []
+  const geralFill = geralOrdemIds(nivel).filter(id => EX_NAME[id])
+  return baseSessoes.map((specific, sessIdx) => {
+    const doTreino = blocos.filter(b => b.session_idx == null || Number(b.session_idx) === sessIdx)
+    const bloqueados = new Set(doTreino.filter(b => !bloqueioSemRepor(b)).map(b => b.exercise_id))
+    const bloqueadosNovos = new Set(doTreino.filter(bloqueioSemRepor).map(b => b.exercise_id))
+    let kept = (specific || []).filter(id => {
+      const fk = String(id || '').replace(/_assist$/,'')
+      return id && EX_NAME[id] && !FORA_DO_PLANO.has(id) && !((blockedFam[fk] || new Set()).has(id))
+    })
+    kept = kept.filter(id => !bloqueados.has(id))
+    const keptNames = new Set(kept.map(id => EX_NAME[id]))
+    if (kept.length > MAX) {
+      kept = kept.slice(0, MAX)
+    } else if (kept.length < MIN) {
+      const pool = geralFill.filter(id => !kept.includes(id) && !keptNames.has(EX_NAME[id]) && !bloqueados.has(id))
+      // Giro por treino E por mês — igual ao app (A/B/C não ficam idênticos e o
+      // mês seguinte não repete o preenchimento do anterior).
+      const offset = pool.length ? (monthIdx * 3 + sessIdx * 2) % pool.length : 0
+      let i = 0
+      while (kept.length < MIN && i < pool.length) {
+        const id = pool[(i + offset) % pool.length]
+        i++
+        if (FORA_DO_PLANO.has(id)) continue
+        if (!kept.includes(id)) { kept.push(id); keptNames.add(EX_NAME[id]) }
+      }
+    }
+    // Bloqueio novo só tira: não entra outro exercício no lugar.
+    return kept.slice(0, MAX).filter(id => !bloqueadosNovos.has(id))
+  })
+}
+
+// Treinos que o aluno recebeu num mês já passado, pela lista gravada pelo app
+// (_planos, gravado desde 13/nov). null = lista daquele mês não foi gravada.
+function planoDoMes(s, m) {
+  const pl = readSessionField(s, 'session_exercises', {})?._planos?.[m]
+  if (!(Array.isArray(pl) && pl.length >= 3 && pl.slice(0, 3).every(a => Array.isArray(a)) && pl.slice(0, 3).some(a => a.length))) return null
+  return completarTreinos(pl.slice(0, 3), m, s.nivel, {}, [])
+}
+
+// exercício → set de labels de sinal
+const REASONS = (() => {
+  const m = {}
+  Object.keys(SIGNAL_POOL).forEach(sig => {
+    SIGNAL_POOL[sig].forEach(spot => {
+      Object.values(spot).forEach(ids => ids.forEach(id => { (m[id] = m[id] || []); if (!m[id].includes(SIGNAL_LABEL[sig])) m[id].push(SIGNAL_LABEL[sig]) }))
+    })
+  })
+  return m
+})()
+// exercício → conjunto de chaves de sinal às quais serve (para cruzar com os achados do aluno)
+const REASONS_SIG = (() => {
+  const m = {}
+  Object.keys(SIGNAL_POOL).forEach(sig => {
+    SIGNAL_POOL[sig].forEach(spot => {
+      Object.values(spot).forEach(ids => ids.forEach(id => { (m[id] = m[id] || []); if (!m[id].includes(sig)) m[id].push(sig) }))
+    })
+  })
+  ;['e_saltos_quad','e_joelho_parede'].forEach(id => { if (!(m[id]||[]).includes('tornozelo')) (m[id]=m[id]||[]).push('tornozelo') })
+  return m
+})()
+// testes → sinais marcados quando aquela opção foi selecionada (espelha TESTS do app)
+const TEST_SIGNALS = {
+  agachamento:{ calc:['tornozelo'], fundo:['tornozelo','quadril_mob'], dor_calc:['panturrilha','tornozelo'], dor_joelho:['quadril_forca'] },
+  pelvica:{ nao_mant:['gluteo'], caimbra:['gluteo'], lombar:['gluteo','flexores'] },
+  equilibrio:{ aberto_fail:['propriocepcao'], fechado_fail:['propriocepcao'], lado:['propriocepcao'], dor_pe:['tornozelo'] },
+  panturrilha:{ nao_rep:['panturrilha'], dor_torn:['tornozelo'], dor_aquiles:['panturrilha'], caimbra_pant:['panturrilha'], vira:['propriocepcao'] },
+  stepdown:{ controle:['quadril_forca'], valgo:['quadril_forca'], dor_frente:['quadril_forca'], tremor:['quadril_forca'] },
+  noventa:{ nao_enc:['quadril_mob'], assim:['quadril_mob'], dor_virilha:['quadril_mob'] },
+  thomas:{ levanta:['flexores'], dor:['flexores'], abre:['flexores','quadril_mob'] }
+}
+// Sinais que a aluna marcou na avaliação mais recente (do answers do checkup)
+function flaggedSignals(s) {
+  const fa = new Set()
+  const ans = (s.latestCheckup && s.latestCheckup.answers && typeof s.latestCheckup.answers==='object') ? s.latestCheckup.answers : {}
+  Object.keys(TEST_SIGNALS).forEach(tid => {
+    const marked = Array.isArray(ans[tid]) ? ans[tid] : []
+    marked.forEach(oid => { (TEST_SIGNALS[tid][oid]||[]).forEach(sig => fa.add(sig)) })
+  })
+  return fa
+}
+// Gerais: motivo fixo por bloco
+const REASON_GERAL = { g_volta_mundo_4apoios:'Mobilidade geral', g_volta_mundo:'Mobilidade geral', g_cocoras:'Mobilidade geral', g_prancha:'Ativação muscular', g_panturrilha:'Ativação muscular', g_terra:'Ativação muscular', g_equilibrio:'Mobilidade geral', g_stepdown:'Ativação muscular' }
+function exReason(id, flagged){ return flagged ? (REASONS_SIG[id]||[]).filter(sig=>flagged.has(sig)).map(sig=>SIGNAL_LABEL[sig]).join(' · ') || null : (REASONS[id] ? REASONS[id].join(' · ') : (REASON_GERAL[id]||null)) }
+
+let avChart = null
+
+// ── AVALIAÇÕES ──
+// Bloco com tudo de uma avaliação: índice, áreas, pontos de atenção, testes e dor relatada.
+function avDetailHtml(s, c, prev) {
+  const v = ckIndex(c), pv = ckIndex(prev)
+  const cats = ckCats(c)
+  let delta = ''
+  if (v != null && pv != null) {
+    const d = v - pv
+    delta = `<span class="delta ${d>0?'up':d<0?'down':'eq'}">${d>0?'+':''}${d} desde a anterior</span>`
+  }
+  const catsHtml = CATEGORY_ORDER.filter(k => typeof cats[k] === 'number').map(k => {
+    const val = cats[k], info = CATEGORY_INFO[k]
+    return `<div class="cat"><div class="cat-top"><span>${info.label}</span><b style="color:${IDX_COLOR[idxClass(val)]}">${val}</b></div><div class="cat-bar"><i style="width:${Math.max(2,Math.min(100,val))}%;background:${info.color}"></i></div></div>`
+  }).join('') || '<div class="sec-s" style="margin:0">Sem notas por área nesta avaliação.</div>'
+
+  // Pontos de atenção desta avaliação (mesma regra do app: sinais marcados nos testes)
+  const ans = c.answers && typeof c.answers === 'object' ? c.answers : {}
+  const counts = {}
+  Object.keys(TEST_SIGNALS).forEach(tid => (Array.isArray(ans[tid]) ? ans[tid] : []).forEach(oid => (TEST_SIGNALS[tid][oid]||[]).forEach(sig => { counts[sig] = (counts[sig]||0) + 1 })))
+  const crit = critDe(c, counts)
+  const sigs = SIGNAL_ORDER2.filter(sig => counts[sig]).sort((a,b) => (b===crit) - (a===crit))
+  const sigHtml = sigs.length
+    ? `<div class="sig-list">${sigs.map(sig => `<span class="chip ${sig===crit?'or':'mid'}">${sig===crit?'★ Prioridade: ':''}${esc(SIGNAL_LABELS[sig]?.d || sig)}</span>`).join('')}</div>`
+    : '<span class="chip ok">Nenhum ponto de atenção</span>'
+
+  // Testes com dificuldade vêm primeiro (é o que mais importa); os sem dificuldade
+  // ficam numa linha curta embaixo.
+  const ruins = [], bons = [], semResp = []
+  Object.keys(TESTE_INFO).forEach(tid => {
+    const ti = TESTE_INFO[tid]
+    const marked = (Array.isArray(ans[tid]) ? ans[tid] : []).filter(oid => ti.opts[oid])
+    const probs = marked.filter(oid => oid !== 'ok')
+    if (probs.length) {
+      // sinal(is) que cada resposta acende, para ligar o teste ao ponto de atenção
+      const sigs = [...new Set(probs.flatMap(oid => TEST_SIGNALS[tid]?.[oid] || []))]
+      ruins.push({ n: probs.length, sig: sigs.includes(crit), html: `<div class="test bad"><div class="test-n">${ti.title}</div>${probs.map(oid => `<div class="test-o">${esc(ti.opts[oid])}</div>`).join('')}${sigs.length ? `<div class="test-sig">→ ${sigs.map(g => esc(SIGNAL_LABELS[g]?.d || g)).join(' · ')}</div>` : ''}</div>` })
+    } else if (marked.length) bons.push(ti.title)
+    else semResp.push(ti.title)
+  })
+  ruins.sort((a, b) => (b.sig - a.sig) || (b.n - a.n))
+  const ruinsHtml = ruins.length ? `<div class="tests">${ruins.map(r => r.html).join('')}</div>` : '<span class="chip ok">Nenhum teste com dificuldade</span>'
+  const bonsHtml = bons.length ? `<div class="ok-line"><b>Sem dificuldade:</b> ${bons.map(esc).join(' · ')}</div>` : ''
+  const semRespHtml = semResp.length ? `<div class="ok-line" style="color:var(--dim)"><b>Sem resposta:</b> ${semResp.map(esc).join(' · ')}</div>` : ''
+
+  // Mês de treino que saiu desta avaliação (quando dá para saber)
+  const chOrd = (s.checkups || []).slice().sort((a,b) => new Date(a.created_at) - new Date(b.created_at))
+  const mesIdx = (!s.v2 && s.has_plan && chOrd.length === s.plan_month + 1) ? chOrd.findIndex(x => x.id === c.id) : -1
+  const mesHtml = mesIdx >= 0
+    ? `<div class="sec"><div class="sec-t">Treinos que recebeu depois desta avaliação</div><div class="sec-s">Mês ${mesIdx+1} do plano${mesIdx === s.plan_month ? ' (o mês atual)' : ''}.</div><button class="btn btn-s btn-ghost" onclick="verMes(${mesIdx})">Ver os treinos do Mês ${mesIdx+1} →</button></div>`
+    : ''
+  const o = ckOnb(c)
+  const loc = Array.isArray(o.painLocation) ? o.painLocation.join(', ') : (o.painLocation || '')
+  const painItems = o.painToday === 'Não'
+    ? [['Dor ao correr', 'Não sente dor']]
+    : [['Dor ao correr', o.painToday || '—'], ['Onde', loc || '—'], ['Intensidade', o.painIntensity != null ? o.painIntensity + '/10' : '—'], ['Quando aparece', o.painMoment || '—'], ['Há quanto tempo', o.painDuration || '—']]
+  if (o.weeklyRuns) painItems.push(['Corre por semana', o.weeklyRuns + (o.weeklyRuns === '1' ? ' vez' : ' vezes')])
+  if (o.goal) painItems.push(['Objetivo', o.goal])
+  // 2.0: o app grava cada pergunta com a resposta que o aluno leu na tela
+  if (Array.isArray(o.perguntas)) painItems.splice(0, painItems.length, ...o.perguntas.filter(Array.isArray).map(([l, v]) => [esc(l), v]))
+  const painHtml = Object.keys(o).length
+    ? `<div class="box"><div class="pain">${painItems.map(([l,v]) => `<div><span>${l}</span>${esc(v)}</div>`).join('')}</div></div>`
+    : ''
+
+  return `${resultado2Html(c)}
+    <div class="sec"><div class="sec-t">Testes com dificuldade</div><div class="sec-s" style="margin-bottom:10px">O que o aluno marcou de ruim, com o ponto de atenção que cada resposta acende.</div>${ruinsHtml}${bonsHtml}${semRespHtml}</div>
+    <div class="sec"><div class="sec-t">Pontos de atenção</div><div class="sec-s">A prioridade (★) é o ponto que mais apareceu e ganha reforço no treino.</div>${sigHtml}</div>
+    ${mesHtml}
+    ${painHtml ? `<div class="sec"><div class="sec-t">O que contou antes dos testes</div><div class="sec-s">Respostas do questionário inicial.</div>${painHtml}</div>` : ''}
+    <div class="sec"><div class="sec-t">Índice e áreas</div>
+      <div class="av-latest">
+        <div class="box av-index">
+          <div class="big" style="color:${IDX_COLOR[idxClass(v)]}">${v ?? '—'}</div>
+          <div class="lab">Índice corporal (0 a 100)</div>
+          ${delta ? `<div>${delta}</div>` : ''}
+          <div class="lab" style="margin-top:10px">Nível ${nivelTxt(c.nivel).toLowerCase()}</div>
+        </div>
+        <div class="box">${catsHtml}</div>
+      </div></div>`
+}
+
+function renderAvaliacoes(s, body) {
+  const checks = (s.checkups||[]).slice().sort((a,b) => new Date(b.created_at) - new Date(a.created_at))
+  if (!checks.length) { body.innerHTML = '<div class="empty">Este aluno ainda não fez o check-up.</div>'; return }
+  const last = checks[0], ago = daysAgo(last.created_at)
+  let html = `<div class="sec"><div class="sec-t">Última avaliação · ${fmt(last.created_at)} <span style="color:var(--dim);font-weight:500">(${agoText(ago).toLowerCase()})</span></div>
+    <div class="sec-s">${checks.length > 1 ? `Avaliação ${checks.length} de ${checks.length}.` : 'Primeira avaliação.'}</div></div>`
+  html += avDetailHtml(s, last, checks[1])
+
+  // Evolução: só faz sentido com 2 ou mais avaliações
+  const chrono = checks.slice().reverse()
+  const chartId = 'avc_' + s.id.replace(/[^a-zA-Z0-9]/g, '')
+  const series = [{ k:'overall', label:'Índice', color:'#FFFFFF', data: chrono.map(ckIndex), w:4 }]
+    .concat(CATEGORY_ORDER.map(k => ({ k, label:CATEGORY_INFO[k].label, color:CATEGORY_INFO[k].color, data: chrono.map(c => ckCats(c)[k] ?? null), w:2 })))
+    .filter(d => d.data.some(v => v != null))
+  const temGrafico = chrono.length >= 2 && series.length
+  if (temGrafico) {
+    html += `<div class="sec"><div class="sec-t">Evolução</div><div class="sec-s">De 0 (pior) a 100 (melhor), em cada avaliação.</div>
+      <div class="box"><div class="av-chart-wrap"><canvas id="${chartId}"></canvas></div>
+      <div class="av-legend">${series.map(d => `<span><i style="background:${d.color};height:${d.w}px"></i>${d.label}</span>`).join('')}</div></div></div>`
+  }
+  if (checks.length > 1) {
+    html += `<div class="sec"><div class="sec-t">Avaliações anteriores</div><div class="sec-s">Toque para abrir.</div>
+      ${checks.slice(1).map((c, i) => { const v = ckIndex(c); return `<details class="av-old"><summary><span class="sp">${fmt(c.created_at)} · nível ${nivelTxt(c.nivel).toLowerCase()}</span><span class="idx" style="color:${IDX_COLOR[idxClass(v)]}">${v ?? '—'}</span></summary><div class="inner" style="padding-top:16px">${avDetailHtml(s, c, checks[i+2])}</div></details>` }).join('')}</div>`
+  }
+  body.innerHTML = html
+
+  if (temGrafico && typeof Chart !== 'undefined') {
+    destroyChart()
+    const ctx = document.getElementById(chartId)
+    if (ctx) avChart = new Chart(ctx, {
+      type:'line',
+      data:{ labels: chrono.map(c => fmtShort(c.created_at)), datasets: series.map(d => ({ label:d.label, data:d.data, borderColor:d.color, backgroundColor:d.color, borderWidth:d.w, pointRadius:d.w+1, tension:.25, spanGaps:true })) },
+      options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+        plugins:{ legend:{ display:false } },
+        scales:{ y:{ min:0, max:100, ticks:{ stepSize:20, color:'rgba(255,255,255,.64)', font:{ size:11 } }, grid:{ color:'rgba(255,255,255,.07)' } },
+                 x:{ ticks:{ color:'rgba(255,255,255,.64)', font:{ size:11 } }, grid:{ display:false } } } }
+    })
+  }
+}
+
+// ── FREQUÊNCIA ──
+// Lida dos exercícios marcados no app (cada marcação fica gravada com dia, hora e treino).
+let freqWeeks = 8
+function renderFrequencia(s, body) {
+  const treinos = s.treinos || []
+  if (!treinos.length) {
+    body.innerHTML = `<div class="empty">${s.has_plan ? 'Este aluno ainda não marcou nenhum exercício como feito.' : 'Este aluno ainda não fez o check-up, então não tem treinos.'}</div>`
+    return
+  }
+  const feitos = treinos.filter(t => t.full), meta = metaDe(s), v2 = s.v2?.atual ? s.v2 : null
+  const t7 = treinosDesde(feitos, 7)
+  const hoje = todayStart(), seg = mondayOf(hoje)
+  // Treinos por semana (segunda a domingo)
+  const porSemana = (inicio) => { const a = inicio.getTime(), b = a + 7*DAY; return feitos.filter(t => { const x = keyToDate(t.day).getTime(); return x >= a && x < b }) }
+  const semanas = []
+  for (let w = freqWeeks - 1; w >= 0; w--) { const ini = new Date(seg); ini.setDate(ini.getDate() - 7*w); semanas.push({ ini, ts: porSemana(ini) }) }
+  // Média das 4 semanas fechadas antes desta (sem contar semanas antes do 1º treino)
+  const primeiro = keyToDate(treinos[treinos.length-1].day)
+  const fechadas = semanas.slice(0, -1).filter(w => w.ini.getTime() + 7*DAY > primeiro.getTime()).slice(-4)
+  const media = fechadas.length ? (fechadas.reduce((a,w) => a + w.ts.length, 0) / fechadas.length) : null
+  const mediaTxt = media == null ? '—' : media.toFixed(1).replace('.', ',')
+
+  const kpis = `<div class="kpis sec">
+    <div class="kpi"><div class="kpi-v" style="color:${IDX_COLOR[agoClass(s.last_ago)==='none'?'none':agoClass(s.last_ago)]}">${agoText(s.last_ago)}</div><div class="kpi-l">Último treino${s.last_treino?' · '+fmt(s.last_treino):''}</div></div>
+    <div class="kpi"><div class="kpi-v">${t7.length}</div><div class="kpi-l">Treinos feitos nos últimos 7 dias</div></div>
+    <div class="kpi"><div class="kpi-v">${mediaTxt} <small>por semana</small></div><div class="kpi-l">Média das últimas ${fechadas.length || 4} semanas (meta: ${meta})</div></div>
+    ${v2 ? `<div class="kpi"><div class="kpi-v">${v2.sit.feitos} <small>de ${v2.sit.total}</small></div><div class="kpi-l">Treinos feitos · ${esc(nomeCiclo(v2.atual))}</div></div>` : `<div class="kpi"><div class="kpi-v">${s.has_plan ? `${s.completed_weeks} <small>de 4</small>` : '—'}</div><div class="kpi-l">Semanas completas no Mês ${s.plan_month+1} (A, B e C feitos)</div></div>`}
+  </div>`
+
+  // Barras por semana
+  const maxN = Math.max(4, meta, ...semanas.map(w => w.ts.length))
+  const bars = semanas.map((w, i) => {
+    const n = w.ts.length, cls = n >= meta ? 'g' : n >= 1 ? 'a' : ''
+    return `<div class="wk-col" title="${n} treino(s) na semana de ${fmtShort(w.ini)}"><span class="wk-num">${n}</span><div class="wk-bar ${cls}" style="height:${Math.round(n / maxN * 110)}px"></div></div>`
+  }).join('')
+  const labs = semanas.map((w, i) => `<span class="${i===semanas.length-1?'now':''}">${i===semanas.length-1 ? 'Esta' : fmtShort(w.ini)}</span>`).join('')
+  const goalBottom = Math.round(meta / maxN * 110)
+  const barsHtml = `<div class="sec"><div class="sec-t">Treinos por semana</div><div class="sec-s">Treinos feitos em cada semana (segunda a domingo). A linha marca a meta de ${meta}.</div>
+    <div class="box"><div class="wk-bars" style="--n:${semanas.length}"><div class="wk-goal" style="bottom:${goalBottom}px"><span>meta ${meta}</span></div>${bars}</div><div class="wk-lab" style="--n:${semanas.length}">${labs}</div></div></div>`
+
+  // Calendário dia a dia
+  const porDia = new Map()
+  treinos.forEach(t => { if (!porDia.has(t.day)) porDia.set(t.day, []); porDia.get(t.day).push(t) })
+  const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']
+  let cal = '<span></span>' + ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d => `<span class="cal-h">${d}</span>`).join('')
+  semanas.slice().reverse().forEach(w => {
+    cal += `<span class="cal-wk">${fmtShort(w.ini)}</span>`
+    for (let d = 0; d < 7; d++) {
+      const dia = new Date(w.ini); dia.setDate(dia.getDate() + d)
+      const k = dayKey(dia), ts = (porDia.get(k) || []).sort((a,b) => a.s.localeCompare(b.s))
+      const fut = dia > hoje, isHoje = k === dayKey(hoje)
+      const num = dia.getDate() === 1 ? `<b>1 ${MESES[dia.getMonth()]}</b>` : dia.getDate()
+      const tags = ts.map(t => `<span class="tg ${t.full?'full':'part'}" title="Treino ${t.s.toUpperCase()}: ${t.n} exercício(s)">${t.s === '?' ? '•' : t.s.toUpperCase()}</span>`).join('')
+      cal += `<div class="cal-d${fut?' fut':''}${isHoje?' today':''}${ts.length?' has':''}"><span class="n">${num}</span><span class="cal-tags">${tags}</span></div>`
+    }
+  })
+  const calHtml = `<div class="sec"><div class="sec-t">Dia a dia</div><div class="sec-s">${v2 && v2.diasTxt ? `Dias escolhidos: ${v2.diasTxt}.` : 'O app não fixa dia da semana: o aluno faz os treinos A, B e C quando quiser.'} Aqui aparece o que ele realmente fez em cada dia.</div>
+    <div class="box"><div class="cal">${cal}</div>
+    <div class="legend"><span><span class="tg full">A</span>treino feito (3 ou mais exercícios marcados)</span><span><span class="tg part">A</span>só começou (1 ou 2 exercícios)</span><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--or);display:inline-block"></span>hoje</span></div>
+    <div style="margin-top:12px">${freqWeeks < 26 ? `<button class="btn btn-s btn-ghost" onclick="freqWeeks=26;renderProfileTab()">Ver últimos 6 meses</button>` : `<button class="btn btn-s btn-ghost" onclick="freqWeeks=8;renderProfileTab()">Ver só as últimas 8 semanas</button>`}</div></div></div>`
+
+  body.innerHTML = kpis + barsHtml + calHtml
+}
+
+// ── EXERCÍCIOS ──
+// Extra que já está no MESMO treino não aparece duplicado (o app filtra só dentro do treino:
+// um exercício do Treino A adicionado no Treino C aparece no C).
+
+// Mês mostrado na aba Exercícios (null = mês atual do aluno)
+let exMonth = null
+// Avaliação ligada a cada mês: 1ª avaliação → Mês 1, reavaliação → Mês 2...
+// Só vale quando o número de avaliações bate com o mês atual (senão o aluno refez
+// o check-up sem mudar de mês e não dá para saber qual avaliação gerou qual mês).
+function avaliacaoDoMes(s, m) {
+  const ch = (s.checkups || []).slice().sort((a,b) => new Date(a.created_at) - new Date(b.created_at))
+  return (s.has_plan && ch.length === s.plan_month + 1) ? ch[m] || null : null
+}
+function verMes(m) { exMonth = m; activeTab = 'exercicios'; switchTab('exercicios'); $('modal').scrollTop = 0 }
+
+function renderExercicios(s, body) {
+  if (!s.latestCheckup && !s.has_plan) { body.innerHTML = '<div class="empty">Este aluno ainda não fez o check-up, então ainda não tem plano.</div>'; return }
+  const atual = s.plan_month
+  const m = (exMonth == null || exMonth > atual) ? atual : exMonth
+  const dias = ['Treino A','Treino B','Treino C']
+  // Seletor de mês: o atual e os anteriores
+  const seletor = atual > 0 ? `<div class="mes-sel">${Array.from({ length: atual + 1 }, (_, i) =>
+    `<button class="mes-btn${i===m?' on':''}" onclick="verMes(${i})">Mês ${i+1}${i===atual?' · atual':''}</button>`).join('')}</div>` : ''
+  const av = avaliacaoDoMes(s, m)
+  const avTxt = av ? ` Montado a partir da avaliação de ${fmt(av.created_at)}.` : ''
+
+  // ── Mês passado: só leitura ──
+  if (m < atual) {
+    const plano = planoDoMes(s, m)
+    // Motivo pelos achados da avaliação daquele mês (sem ela, mostra todos os sinais do exercício)
+    const flaggedAv = av ? flaggedSignals({ latestCheckup: av }) : null
+    const cards = plano ? plano.map((ids, i) => `<div class="plan-card"><h5>${dias[i]}<small>${plural(ids.length,'exercício','exercícios')}</small></h5>
+      ${ids.map(id => `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${exNomeVideo(id)}</div><div class="plan-ex-reason">${esc(exReason(id, flaggedAv) || 'sem achado')}</div></div></div>`).join('')}</div>`).join('') : ''
+    body.innerHTML = `<div class="sec">${seletor}
+      <div class="plan-head"><span class="sec-t" style="margin:0">Treinos que recebeu no Mês ${m+1}</span></div>
+      <div class="sec-s">${plano ? 'Lista que o app gravou para este mês.' + avTxt : 'A lista deste mês não foi gravada. O app só guarda a lista de cada mês desde 13/nov/2026.'}</div>
+      ${plano ? `<div class="plan-grid">${cards}</div>` : ''}</div>`
+    return
+  }
+
+  // ── Mês atual: editável ──
+  // Reconstruímos EXATAMENTE o que o app gera (signal_tiers + prev_signals +
+  // respostas do check-up + bloqueios + preenchimento até 5–6).
+  const planRaw = rebuildPlanForStudent(s)
+  const flagged = flaggedSignals(s)
+  const plan = (planRaw && planRaw.length && planRaw.some(t => Array.isArray(t) && t.length)) ? planRaw : null
+  if (!plan) { body.innerHTML = '<div class="empty">Nenhum plano de exercícios registrado.</div>'; return }
+  const extraIds = new Set((s.extras||[]).filter(e=>e.active).map(e=>e.exercise_id))
+  // Teste do check-up bloqueado para todos (migration 015) não é escolha do admin: não listar.
+  const blocked = (s.blocks||[]).filter(b => b.active && !FORA_DO_PLANO.has(b.exercise_id))
+  const uid = s.id
+  // extras de um treino específico (session_idx). Migração antiga: session_idx null → 0.
+  const extrasOfT = t => (s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t && !(plan[t]||[]).includes(e.exercise_id))
+  const cards = plan.map((ids, i) => {
+    const base = Array.isArray(ids) ? ids : []
+    const all = [...base, ...extrasOfT(i).map(e => e.exercise_id)]
+    const rows = all.length ? all.map((id, idx) => {
+      const isManual = idx >= base.length, isExtra = extraIds.has(id)
+      const title = isExtra ? 'Remover este exercício adicionado' : 'Tirar deste treino'
+      return `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${exNomeVideo(id)}</div>${isManual ? '<span class="plan-ex-tag man">Adicionado por você</span>' : `<div class="plan-ex-reason">${esc(exReason(id, flagged) || 'sem achado')}</div>`}</div>
+        <button class="plan-ex-rm" title="${title}" aria-label="${title}: ${esc(exName(id))}" onclick="onRemEx('${uid}','${i}','${id}',${isExtra},false)">×</button></div>`
+    }).join('') : '<div class="plan-empty">Sem exercícios</div>'
+    return `<div class="plan-card" data-treino="${i}" data-user="${uid}"><h5>${dias[i]}<small>${plural(all.length,'exercício','exercícios')}</small></h5>${rows}
+      <button class="plan-ex-add" onclick="openExPicker('${uid}','${i}')">+ Adicionar exercício</button></div>`
+  }).join('')
+  const ondeBloq = b => b.session_idx == null ? 'Todos os treinos' : (dias[Number(b.session_idx)] || 'Treino ?')
+  const blkHtml = blocked.length ? `<div class="sec"><div class="sec-t">Tirados por você</div>
+    <div class="sec-s">Não aparecem no treino indicado, neste mês nem nos próximos. Os tirados a partir de 21/dez saem sem entrar outro no lugar.</div>
+    <div class="box">${blocked.map(b => `<div class="plan-ex blocked"><div class="txt"><div class="plan-ex-name">${esc(exName(b.exercise_id))}</div><div class="plan-ex-reason">${ondeBloq(b)}</div></div>
+      <button class="btn btn-s btn-ghost" onclick="unblockEx('${uid}',${Number(b.id)})">Devolver</button></div>`).join('')}</div></div>` : ''
+  body.innerHTML = `<div class="sec">${seletor}
+    <div class="plan-head"><span class="sec-t" style="margin:0">Treinos do Mês ${m+1}</span><span class="chip">Semana ${Math.min(4, s.completed_weeks+1)} de 4</span></div>
+    <div class="sec-s">É a lista que o aluno vê no app agora.${avTxt} Use × para tirar um exercício e "+ Adicionar exercício" para incluir outro.</div>
+    <div class="plan-grid">${cards}</div></div>${blkHtml}`
+}
+
+// Catálogo para o seletor inline (deriva de EX_NAME: inclui exercícios e blocos gerais)
+function catalogExercises() {
+  return Object.entries(EX_NAME).map(([id,name]) => ({ id, name }))
+}
+// Busca do seletor: nome do exercício + achado(s) que ele trata (SIGNAL_POOL) + motivo dos gerais.
+// Ignora acento, maiúsculas e palavras de ligação; todas as palavras digitadas precisam aparecer.
+const BUSCA_IGNORAR = new Set(['de','do','da','dos','das','e','o','a','os','as','no','na','em','c','com','p','para'])
+function normBusca(t) { return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase() }
+function palavrasBusca(t) { return normBusca(t).split(/[^a-z0-9]+/).filter(w => w && !BUSCA_IGNORAR.has(w)) }
+// exercício → [{sig, meses:[1,2,3]}] em que mês(es) do plano ele entra por aquele achado
+const EX_ACHADOS = (() => {
+  const m = {}
+  Object.keys(SIGNAL_POOL).forEach(sig => {
+    SIGNAL_POOL[sig].forEach((spot, mi) => {
+      Object.values(spot).forEach(ids => ids.forEach(id => {
+        const l = (m[id] = m[id] || [])
+        let e = l.find(x => x.sig === sig); if (!e) { e = { sig, meses: [] }; l.push(e) }
+        if (!e.meses.includes(mi+1)) e.meses.push(mi+1)
+      }))
+    })
+  })
+  // Extras do tornozelo fora do SIGNAL_POOL (mesma regra do REASONS_SIG)
+  ;['e_saltos_quad','e_joelho_parede'].forEach(id => { if (!(m[id]||[]).some(x => x.sig === 'tornozelo')) (m[id]=m[id]||[]).push({ sig:'tornozelo', meses:[] }) })
+  return m
+})()
+// Junta os achados de vários ids com o mesmo nome (ex.: Step-Down serve a propriocepção e a controle de quadril)
+function achadosDe(ids) {
+  const m = {}
+  ids.forEach(id => (EX_ACHADOS[id]||[]).forEach(x => { const e = (m[x.sig] = m[x.sig] || []); x.meses.forEach(n => { if (!e.includes(n)) e.push(n) }) }))
+  return SIGNAL_ORDER2.filter(sig => m[sig]).map(sig => ({ sig, meses: m[sig].sort() }))
+}
+function achadosTxt(ids) {
+  const l = achadosDe(ids)
+  if (l.length) return l.map(x => SIGNAL_LABEL[x.sig] + (x.meses.length ? ` (Mês ${x.meses.join(', ')})` : '')).join(' · ')
+  const g = ids.map(id => REASON_GERAL[id]).find(Boolean)
+  return g ? `Geral · ${g}` : ''
+}
+function buscarExercicios(q) {
+  const ws = palavrasBusca(q)
+  // um item por nome (o primeiro id é o que entra como extra)
+  const porNome = {}
+  catalogExercises().forEach(it => { (porNome[it.name] = porNome[it.name] || { id: it.id, name: it.name, ids: [] }).ids.push(it.id) })
+  const all = Object.values(porNome)
+  if (!ws.length) return all.map(it => ({ ...it, rank: 2 }))
+  const out = []
+  all.forEach(it => {
+    const nome = normBusca(it.name + ' ' + it.ids.join(' '))
+    const ach = achadosDe(it.ids)
+    const extra = ach.map(x => SIGNAL_LABEL[x.sig] + ' ' + (SIGNAL_LABELS[x.sig]?.n||'')).join(' ') + ' ' + it.ids.map(id => REASON_GERAL[id] ? 'geral ' + REASON_GERAL[id] : '').join(' ')
+    const tudo = nome + ' ' + normBusca(extra)
+    if (!ws.every(w => tudo.includes(w))) return
+    // nome bate tudo → primeiro; senão, veio pelo achado. Dentro do grupo, pelo primeiro mês em que entra no plano.
+    const mes = Math.min(9, ...ach.filter(x => ws.every(w => tudo.includes(w))).flatMap(x => x.meses))
+    out.push({ ...it, rank: ws.every(w => nome.includes(w)) ? 0 : 1, mes })
+  })
+  return out.sort((a,b) => a.rank - b.rank || a.mes - b.mes)
+}
+// ── Vídeo do exercício (mesmo player do app) ──
+function exNomeVideo(id) {
+  return EX_VID[id] ? `<button type="button" class="ex-vid-link" title="Ver vídeo" onclick="abrirVideo('${id}')">${esc(exName(id))} <span aria-hidden="true">▶</span></button>` : esc(exName(id))
+}
+function abrirVideo(id) {
+  const vid = EX_VID[id]; if (!vid) return
+  fecharVideo()
+  const ov = document.createElement('div')
+  ov.className = 'vid-overlay'; ov.id = 'vid-overlay'
+  ov.onclick = e => { if (e.target === ov) fecharVideo() }
+  ov.innerHTML = `<div class="vid-box" role="dialog" aria-modal="true" aria-label="Vídeo: ${esc(exName(id))}">
+    <div class="vid-head"><span>${esc(exName(id))}</span><button type="button" class="modal-close" style="position:static" aria-label="Fechar vídeo" onclick="fecharVideo()">×</button></div>
+    <div style="position:relative;padding:56.25% 0 0 0;background:#000"><iframe frameborder="0" allowfullscreen allow="fullscreen; autoplay; encrypted-media; picture-in-picture" src="${VTURB_BASE}${vid}/v4/embed.html" style="position:absolute;top:0;left:0;width:100%;height:100%" referrerpolicy="origin" title="Vídeo do exercício"></iframe></div></div>`
+  document.body.appendChild(ov)
+}
+function fecharVideo() { document.getElementById('vid-overlay')?.remove() }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('vid-overlay')) { e.stopImmediatePropagation(); fecharVideo() } }, true)
+function pickerChip(btn) {
+  const picker = btn.closest('.plan-ex-picker'); const inp = picker.querySelector('input')
+  inp.value = btn.dataset.q; renderPickerList(picker, inp.value); inp.focus()
+}
+function exAlreadyExtra(userId, id) {
+  const s = allStudents.find(x => x.id === userId)
+  return (s && s.extras || []).some(e => e.exercise_id === id && e.active)
+}
+// Abre o seletor inline dentro do card do treino (module: treinoIdx). Se fechar com o × de um extra, remove.
+function openExPicker(userId, treinoIdx) {
+  const card = document.querySelector(`.plan-card[data-treino="${treinoIdx}"]`)
+  if (!card) return
+  const ex = document.createElement('div')
+  ex.className = 'plan-ex-picker'
+  ex.innerHTML = `<input type="text" placeholder="Nome do exercício ou achado (ex.: quadril, tornozelo)..." data-picker-autofocus><div class="picker-chips">${SIGNAL_ORDER2.map(sig => `<button type="button" class="picker-chip" data-q="${esc(SIGNAL_LABEL[sig])}" onclick="pickerChip(this)">${esc(SIGNAL_LABELS[sig].n)}</button>`).join('')}</div><div class="picker-hint">Entra só neste treino do aluno.</div><div class="picker-list"></div><div class="picker-actions"><button class="btn btn-s" onclick="closeExPicker(this)">Cancelar</button></div>`
+  card.appendChild(ex)
+  const inp = ex.querySelector('input')
+  renderPickerList(ex, inp.value)
+  inp.addEventListener('input', () => renderPickerList(ex, inp.value))
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const first = ex.querySelector('.picker-item .pickit'); if (first) first.click() } })
+  inp.focus()
+}
+function closeExPicker(btnEl) {
+  const picker = btnEl?.closest('.plan-ex-picker')
+  picker?.remove()
+}
+function renderPickerList(picker, q) {
+  const listEl = picker.querySelector('.picker-list')
+  const card = picker.closest('.plan-card'), t = card ? parseInt(card.getAttribute('data-treino'), 10) : -1
+  const s = card ? allStudents.find(x => x.id === card.getAttribute('data-user')) : null
+  let noTreino = new Set()
+  try { if (s) noTreino = new Set((((rebuildPlanForStudent(s)||[])[t]) || []).concat((s.extras||[]).filter(e => e.active && (e.session_idx==null ? 0 : e.session_idx) === t).map(e => e.exercise_id))) } catch(e) {}
+  const items = buscarExercicios(q)
+  if (!items.length) { listEl.innerHTML = '<div class="picker-hint">Nenhum exercício encontrado. Tente uma palavra só (ex.: quadril).</div>'; return }
+  const temNome = items.some(it => it.rank === 0), temAchado = items.some(it => it.rank === 1)
+  let html = ''
+  items.slice(0, 80).forEach((it, i) => {
+    if (temNome && temAchado && (i === 0 || items[i-1].rank !== it.rank)) html += `<div class="picker-grp">${it.rank === 0 ? 'Pelo nome' : 'Indicados para esse achado'}</div>`
+    const ach = achadosTxt(it.ids || [it.id])
+    const ja = (it.ids || [it.id]).some(id => noTreino.has(id))
+    const vidId = (it.ids || [it.id]).find(id => EX_VID[id])
+    html += `<div class="picker-item"><div class="name"><div>${esc(it.name)}${ja ? ' <span class="picker-ja">já está neste treino</span>' : ''}</div>${ach ? `<div class="picker-ach">${esc(ach)}</div>` : ''}</div>${vidId ? `<button class="pickvid" title="Ver vídeo" aria-label="Ver vídeo: ${esc(it.name)}" onclick="abrirVideo('${vidId}')">▶</button>` : ''}${ja ? '' : `<button class="pickit" title="Adicionar" onclick="commitExtra(this,'${it.id}')">+</button>`}</div>`
+  })
+  listEl.innerHTML = html
+}
+// Confirma a adição do exercício (como extra, active) no treino em questão e re-renderiza a aba
+async function commitExtra(btnEl, exId) {
+  const picker = btnEl.closest('.plan-ex-picker')
+  const card = picker?.closest('.plan-card')
+  const userId = card ? getCurUserIdFromCard(card) : null
+  const treinoIdx = card ? parseInt(card.getAttribute('data-treino'), 10) : null
+  picker?.remove()
+  if (!userId) return
+  const s = allStudents.find(x => x.id === userId)
+  if (!s) return
+  if ((s.extras||[]).some(e => e.exercise_id === exId && e.active && (e.session_idx == treinoIdx))) {
+    alert('Este exercício já é um extra ativo neste treino.'); return
+  }
+  const { error } = await sb.from('protocol_extras').insert({ user_id: userId, exercise_id: exId, added_by: currentUser?.id, session_idx: treinoIdx })
+  if (error) { alert('Erro: '+error.message); return }
+  const { data } = await sb.from('protocol_extras').select('*').eq('user_id', userId)
+  if (data) s.extras = data
+  renderProfileTab()
+}
+function getCurUserIdFromCard(card) {
+  return card ? card.getAttribute('data-user') : null
+}
+// Ao clicar no × de um exercício do plano: extra→remove, bloqueado→desbloqueia, base→bloqueia
+function onRemEx(userId, treinoIdx, exId, isExtra, isBlocked) {
+  const s = allStudents.find(x => x.id === userId)
+  if (isExtra && !isBlocked) {
+    const e = (s?.extras||[]).find(x => x.exercise_id === exId && x.active)
+    if (e) delExtra(e.id, userId)
+    return
+  }
+  const t = Number(treinoIdx)
+  const nomeT = ['Treino A','Treino B','Treino C'][t] || 'este treino'
+  if (confirm(`Tirar este exercício do ${nomeT}?\n(Só deste treino. Não entra outro no lugar.)`)) blockEx(userId, exId, t)
+}
+// Tira o exercício só do treino clicado (session_idx). Reativar conta como novo
+// (sem repor): created_at passa a ser agora.
+async function blockEx(userId, exId, treinoIdx) {
+  const s = allStudents.find(x => x.id === userId)
+  if (!s) return
+  const existing = (s.blocks||[]).find(b => b.exercise_id === exId && b.session_idx != null && Number(b.session_idx) === treinoIdx && !b.active)
+  const { error } = existing
+    ? await sb.from('protocol_blocks').update({ active: true, created_at: new Date().toISOString() }).eq('id', existing.id)
+    : await sb.from('protocol_blocks').insert({ user_id: userId, exercise_id: exId, added_by: currentUser?.id, session_idx: treinoIdx })
+  if (error) { alert('Erro ao tirar o exercício: '+error.message); return }
+  await reloadBlocks(s)
+}
+// Devolve um exercício tirado (desativa aquele bloqueio)
+async function unblockEx(userId, blockId) {
+  const s = allStudents.find(x => x.id === userId)
+  if (!s || !confirm('Devolver este exercício ao treino?')) return
+  const { error } = await sb.from('protocol_blocks').update({ active: false }).eq('id', blockId)
+  if (error) { alert('Erro ao devolver: '+error.message); return }
+  await reloadBlocks(s)
+}
+async function reloadBlocks(s) {
+  const { data } = await sb.from('protocol_blocks').select('*').eq('user_id', s.id)
+  if (data) s.blocks = data
+  renderProfileTab()
+}
+async function delExtra(extId, userId) {
+  if (!confirm('Remover este extra?')) return
+  await sb.from('protocol_extras').delete().eq('id', extId)
+  const s = allStudents.find(x => x.id === userId)
+  s.extras = s.extras.filter(e => e.id != extId)
+  renderProfileTab()
+}
+
+// ── REFRESH ──
+async function refreshData() {
+  $('dash-sub').textContent = 'Atualizando...'
+  await loadDashboard()
+}
+
+// ── INIT ──
+checkSession()
+</script>
+</body>
+</html>
