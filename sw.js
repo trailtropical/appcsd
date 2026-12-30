@@ -1,42 +1,19 @@
-const CACHE_NAME = 'csd-v19'
-const ASSETS = [
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-  './icon-180.png'
-]
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)))
-  self.skipWaiting()
-})
-
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-    )).then(() => self.clients.claim())
-  )
-})
-
-self.addEventListener('message', e => {
-  if (e.data === 'SKIP_WAITING') self.skipWaiting()
-})
-
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url)
-
-  if (url.pathname.endsWith('index.html') || url.pathname.endsWith('/') || url.pathname === '') {
-    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)))
-    return
+/* Corredor Sem Dor 2.0: abre sem internet. O nome do cache muda sozinho a cada versão montada (montar.py). */
+const CACHE='csd2-site-d01e1141d8',ARQUIVOS=["./", "./assets/csd2/11cf62f0.jpg", "./assets/csd2/398c6398.jpg", "./assets/csd2/48f345f9.jpg", "./assets/csd2/8319e45d.jpg", "./assets/csd2/92e8b9a3.jpg", "./assets/csd2/99ddaf44.jpg", "./assets/csd2/9f5139e1.jpg", "./assets/csd2/OrbitControls.js", "./assets/csd2/a375a6b9.jpg", "./assets/csd2/d3acc482.jpg", "./assets/csd2/feea8d32.jpg", "./assets/csd2/inter.woff2", "./assets/csd2/sora.woff2", "./assets/csd2/supabase.js", "./assets/csd2/three.min.js", "./assets/csd2/thumbs/6a54de507e2e4092887dabe9.jpg", "./assets/csd2/thumbs/6a54de5f0a7249098836dd59.jpg", "./assets/csd2/thumbs/6a54de65bb80b1338edbb5f6.jpg", "./assets/csd2/thumbs/6a54de9d0a9f72b511fbd9fc.jpg", "./assets/csd2/thumbs/6a54dea33d8ea0afcdcb062e.jpg", "./assets/csd2/thumbs/6a54dea77e2e4092887dad2e.jpg", "./assets/csd2/thumbs/6a54deac8c9a9181a210550b.jpg", "./assets/csd2/thumbs/6a54deb03c9d9bf04f45d869.jpg", "./assets/csd2/thumbs/6a54deb40a7249098836deca.jpg", "./assets/csd2/thumbs/6a54deb92c2f06556e0e0e9c.jpg", "./assets/csd2/thumbs/6a54debe8c9a9181a2105568.jpg", "./assets/csd2/thumbs/6a54dec2453615a5c5ae7b22.jpg", "./assets/csd2/thumbs/6a54dec82c2f06556e0e0ef7.jpg", "./assets/csd2/thumbs/6a54dede0a9f72b511fbdb30.jpg", "./assets/csd2/thumbs/6a54e6133c9d9bf04f45ed85.jpg", "./assets/csd2/thumbs/6a54e6181e490ba6e5ff98c0.jpg", "./assets/csd2/thumbs/6a54e61e6bda3ac633cd7f78.jpg", "./assets/csd2/thumbs/6a54e6240a9f72b511fbefb4.jpg", "./assets/csd2/thumbs/6a54e62a3c9d9bf04f45edbf.jpg", "./assets/csd2/thumbs/6a54e6ce1e490ba6e5ff99d5.jpg", "./assets/csd2/thumbs/6a57c43b4ce8f07629b1b5d3.jpg", "./assets/csd2/thumbs/6a57c590196f63f892c54c1b.jpg", "./assets/csd2/thumbs/6a57c920e6deeb7f8d9701ce.jpg", "./assets/csd2/thumbs/6a57c929196f63f892c553bb.jpg", "./assets/csd2/thumbs/6a57c935e6deeb7f8d970205.jpg", "./assets/csd2/thumbs/6a57cc1958793f53dad04ab4.jpg", "./assets/csd2/thumbs/6a57cc2490f5ef9a8a6c7634.jpg", "./assets/csd2/thumbs/6a57cc2ee9dd2deedee7fbd6.jpg", "./assets/csd2/thumbs/6a57cc368cac3e15d91187c1.jpg", "./assets/csd2/thumbs/6a67b75cab208488526e0974.jpg", "./assets/csd2/thumbs/6a91cc2ab39e699fb51bcfb3.jpg", "./assets/csd2/thumbs/6a91cc2e03a5f237c689b5dd.jpg", "./assets/csd2/thumbs/6a91cc3266ff92fe0131b051.jpg", "./assets/csd2/thumbs/6a91cc367f584747a34f6138.jpg", "./assets/csd2/thumbs/6a91cc3aa1adb2e9d492623a.jpg", "./assets/csd2/thumbs/6a91cc3e7f584747a34f615c.jpg", "./assets/csd2/thumbs/6a91cc416b3b17990bb71592.jpg", "./assets/csd2/thumbs/6a91cc459fa2c0570e3c3a83.jpg", "./assets/csd2/thumbs/6a91cc4a662f50c73d0de78c.jpg", "./assets/csd2/thumbs/6a91cc4e03a5f237c689b5fa.jpg", "./assets/csd2/thumbs/6a91cc52a1adb2e9d4926259.jpg", "./assets/csd2/thumbs/6a91cc56b8cb77a9126afd5a.jpg", "./assets/csd2/thumbs/6a91cc5a0ee9e58ad80b92b5.jpg", "./assets/csd2/thumbs/6a91cc5ea1adb2e9d492626b.jpg", "./assets/csd2/thumbs/6a91cc63619f4f1a9226499d.jpg", "./assets/csd2/thumbs/6a91cc67ba9e65956da34cd1.jpg", "./assets/csd2/thumbs/6a91cc6b07e388cdb3dee0ab.jpg", "./assets/csd2/thumbs/6a91cc6ecb84361f3454d75d.jpg", "./assets/csd2/thumbs/6a91cc72ba9e65956da34ce3.jpg", "./assets/csd2/thumbs/6a91cc76b8cb77a9126afd83.jpg", "./assets/csd2/thumbs/6a91cc7d24c2566c45709898.jpg", "./assets/csd2/thumbs/6a91cc81cb84361f3454d78e.jpg", "./assets/csd2/thumbs/6a91cc85b39e699fb51bd00a.jpg", "./assets/csd2/thumbs/6a92d1526e5e64f1eff47986.jpg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./manifest.json"]
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ARQUIVOS.map(a=>fetch(a,{cache:'reload'}).then(r=>{if(!r.ok)throw new Error(a+' '+r.status);return c.put(a,r)})))));self.skipWaiting()})
+/* apaga só os caches deste app: o guardado pela versão antiga e pelas versões anteriores desta mesma pasta */
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&(k.startsWith('csd2-site-')||'site'==='site'&&k.startsWith('csd-'))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))})
+self.addEventListener('fetch',e=>{
+  const r=e.request,u=new URL(r.url),base=new URL('./',self.location.href)
+  if(r.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return
+  const nome=u.pathname.slice(base.pathname.length)
+  if(nome===''||nome==='index.html'){ // a página vem da internet; se falhar ou demorar 5 s, abre a guardada
+    e.respondWith((async()=>{
+      const guardada=async()=>(await caches.open(CACHE)).match('./')
+      const rede=fetch(r).then(x=>{if(!x.ok)throw 0;return x})
+      const lenta=new Promise((_,n)=>setTimeout(()=>n(0),5000))
+      try{return await Promise.race([rede,lenta])}catch(_){return await guardada()||rede}
+    })());return
   }
-
-  e.respondWith(
-    caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
-      const clone = resp.clone()
-      caches.open(CACHE_NAME).then(c => c.put(e.request, clone))
-      return resp
-    }))
-  )
+  if(ARQUIVOS.includes('./'+nome))e.respondWith(caches.open(CACHE).then(c=>c.match('./'+nome)).then(x=>x||fetch(r)))
 })

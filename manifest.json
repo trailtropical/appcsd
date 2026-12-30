@@ -4,8 +4,8 @@
   "description": "Seu programa de reabilitação para corrida",
   "start_url": "https://trailtropical.github.io/appcsd/",
   "display": "standalone",
-  "background_color": "#0F0F0E",
-  "theme_color": "#E8500A",
+  "background_color": "#0B1724",
+  "theme_color": "#0B1724",
   "icons": [
     {
       "src": "icon-192.png",
