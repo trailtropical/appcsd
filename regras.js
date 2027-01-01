@@ -22,6 +22,35 @@ const TESTES = {
   noventa:{nao_enc:['quadril_mob'],assim:['quadril_mob'],dor_virilha:['quadril_mob']},
   thomas:{levanta:['flexores'],dor:['flexores'],abre:['flexores','quadril_mob']}
 }
+/* Doses corrigidas para bater com os vídeos (1º/jan/2027). Os planos salvos guardam o texto antigo: troca ao ler. */
+const DOSE_ANTIGA = {
+  e_elev_pelv:{"3 séries · 12 reps": "3 séries · 8 reps cada lado", "3 séries · 15 reps": "3 séries · 10 reps cada lado", "3 séries · 12 reps unilateral": "3 séries · 12 reps cada lado"},
+  e_coice:{"3 séries · 15 reps com elástico": "3 séries · 15 reps cada lado", "3 séries · 15 reps elástico + pausa no topo": "3 séries · 15 reps cada lado"},
+  e_volta_mundo:{"3 séries · 30s · em pé": "3 séries · 30s cada lado · em pé", "3 séries · 30s · em pé com carga": "3 séries · 30s cada lado · em pé"},
+  e_volta_mundo_4apoios:{"3 séries · 30s · 4 apoios": "3 séries · 30s cada lado · 4 apoios"},
+  e_pe_fechado:{"3 séries · 45s": "3 séries · 45s cada lado", "3 séries · 60s · superfície instável": "3 séries · 60s cada lado"},
+  e_prop_fechado:{"3 séries · 45s": "3 séries · 45s cada lado", "3 séries · 60s · superfície instável": "3 séries · 60s cada lado"},
+  e_plant:{"3 séries · 12 reps · mãos na parede": "3 séries · 12 reps cada lado", "3 séries · 15 reps · sem apoio": "3 séries · 15 reps cada lado", "3 séries · 15 reps · superfície inclinada": "3 séries · 15 reps cada lado"},
+  e_plant_6kg:{"3 séries · 12 reps": "3 séries · 12 reps cada lado", "3 séries · 15 reps · c/ peso extra de 6kg": "3 séries · 15 reps cada lado · c/ peso extra de 6kg"},
+  e_iliopsoas:{"3 séries · 60s": "3 séries · 60s cada lado", "3 séries · 60s com elevação de braço": "3 séries · 60s cada lado"},
+  e_iliopsoas_esp:{"3 séries · 60s": "3 séries · 60s cada lado", "3 séries · 60s com elevação de braço": "3 séries · 60s cada lado"},
+  e_noventa:{"3 séries · 60s cada lado": "3 séries · 60s alternando os lados", "3 séries · 60s + rotação ativa": "3 séries · 60s alternando os lados", "3 séries · 90s + pressão ativa": "3 séries · 90s alternando os lados"},
+  g_cocoras:{"2 séries · 30 segundos": "2 séries · 60 segundos", "2 séries · 45 segundos": "2 séries · 60 segundos"},
+  e_cocoras:{"3 séries · 45s": "3 séries · 60s", "3 séries · 60s com carga leve": "3 séries · 60s"},
+  g_terra:{"3 séries · 10 reps": "3 séries · 10 reps cada lado", "3 séries · 12 reps": "3 séries · 12 reps cada lado"},
+  e_prancha_lat:{"3 séries · 10 reps": "3 séries · 10 reps cada lado", "3 séries · 12 reps": "3 séries · 12 reps cada lado"},
+  e_escalador:{"3 séries · 10 reps": "3 séries · 10 reps cada lado", "3 séries · 12 reps": "3 séries · 12 reps cada lado"},
+  e_sentar_levantar_1pe:{"2 séries · 6 reps": "2 séries · 6 reps cada lado", "3 séries · 8 reps": "3 séries · 8 reps cada lado", "3 séries · 10 reps": "3 séries · 10 reps cada lado"},
+  g_panturrilha:{"3 séries · 8 reps · mãos na parede": "3 séries · 8 reps cada lado · mãos na parede", "3 séries · 10 reps": "3 séries · 10 reps cada lado", "3 séries · 12 reps": "3 séries · 12 reps cada lado"},
+  e_bulg:{"3 séries · 10 reps": "3 séries · 10 reps cada lado", "3 séries · 10 reps com carga": "3 séries · 10 reps cada lado"},
+  e_prop_step:{"3 séries · 8 reps": "3 séries · 8 reps cada lado", "3 séries · 10 reps com pausa": "3 séries · 10 reps cada lado"},
+  e_step_esp:{"3 séries · 10 reps": "3 séries · 10 reps cada lado", "3 séries · 12 reps com pausa no fundo": "3 séries · 12 reps cada lado"},
+  e_skatista:{"3 séries · 10 reps": "3 séries · 10 reps cada lado", "3 séries · 12 reps + pausa": "3 séries · 12 reps cada lado"},
+  e_meio_ajoel:{"3 séries · 12 reps cada lado": "3 séries · 60s cada lado", "3 séries · 15 reps": "3 séries · 60s cada lado", "3 séries · 15 reps com elástico": "3 séries · 60s cada lado"},
+  e_agach_ponta:{"3 séries · 12 reps unilateral": "3 séries · 12 reps"},
+  e_prop_ponta:{"3 séries · 10 reps unilateral": "3 séries · 10 reps"}
+}
+const doseAtual = (id, d) => DOSE_ANTIGA[id]?.[d] || d
 const unico = l => [...new Set(l)]
 const lista = v => Array.isArray(v) ? v : []
 
@@ -255,7 +284,7 @@ raiz.CSD_REGRAS = function ({ EX, SIGNAL_MAP, GEMEOS }) {
       const d = doses(x.id), v = leve ? 0 : vezes[x.n] || 0, q = v < d.length ? v : d.length - 1 - (v - d.length + 1) % 2
       return { id:x.id, achado:x.s, novo:!vezes[x.n], dose:d[Math.max(0, q)] } }))
   }
-  return { ORDEM, NIVEIS, SALTOS, TESTES, AREAS, VEZES, nota, achados, avaliar, nivelDoMes, podeSaltar, maxPorSemana, letra, semanas, proximo, metaDaSemana, treinaEm, situacao, sequencia, dor, juntar, rascunhoVale, recomendar, proximosBlocos, montarMes, completar, dose, substitutos, alvos, montarPrograma, segunda, mais, dias }
+  return { ORDEM, NIVEIS, SALTOS, TESTES, AREAS, VEZES, nota, achados, avaliar, nivelDoMes, podeSaltar, maxPorSemana, letra, semanas, proximo, metaDaSemana, treinaEm, situacao, sequencia, dor, juntar, rascunhoVale, recomendar, proximosBlocos, montarMes, completar, dose, doseAtual, substitutos, alvos, montarPrograma, segunda, mais, dias }
 }
 if (typeof module !== 'undefined') module.exports = raiz.CSD_REGRAS
 })(typeof window !== 'undefined' ? window : globalThis)

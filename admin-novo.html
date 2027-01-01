@@ -380,7 +380,7 @@ details.av-old .inner{padding:4px 16px 16px;border-top:1px solid var(--line)}
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="regras.js?v=1"></script>
+<script src="regras.js?v=2"></script>
 <script>
 const SB_URL = 'https://zjsadtpxdexlflfykqzy.supabase.co'
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpqc2FkdHB4ZGV4bGZsZnlrcXp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM5NDM5NzYsImV4cCI6MjA5OTUxOTk3Nn0.IlssVUm27JoHsK1oPhO6e5yWL_nkPWgfI_4zBfeziic'
@@ -585,7 +585,7 @@ function renderExercicios2(s, body) {
     const rows = [...base, ...ex].map(e => {
       const tr = troca.get(e.id), id = esc(e.id), seguro = !!EX_NAME[e.id]
       const dica = e.extra ? 'Remover este exercício adicionado' : 'Tirar deste treino'
-      return `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${seguro ? exNomeVideo(e.id) : id}</div>${e.dose ? `<div class="dose">${esc(corta(e.dose, 60))}</div>` : ''}${
+      return `<div class="plan-ex"><div class="txt"><div class="plan-ex-name">${seguro ? exNomeVideo(e.id) : id}</div>${e.dose ? `<div class="dose">${esc(corta(R2?.doseAtual ? R2.doseAtual(e.id, e.dose) : e.dose, 60))}</div>` : ''}${
         e.extra ? '<span class="plan-ex-tag man">Adicionado por você</span>' : `<div class="plan-ex-reason">${esc(exReason(e.id, flagged) || 'sem achado')}</div>`}${
         tr ? `<span class="plan-ex-tag troca">Trocado por ${esc(exName(tr.substituto))} · ${tr.motivo === 'dor' ? 'sentiu dor' : 'achou difícil'}</span>` : ''}</div>${
         atual && seguro ? `<button class="plan-ex-rm" title="${dica}" aria-label="${dica}: ${esc(exName(e.id))}" onclick="onRemEx('${uid}','${t}','${id}',${!!e.extra},false)">×</button>` : ''}</div>`
